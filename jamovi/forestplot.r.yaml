@@ -14,23 +14,9 @@ items:
     type: Image
     mode: vector
     renderFun: .forestPlot
-    clearWith:
-      - rowLabel
-      - rowType
-      - effectSize
-      - ciLower
-      - ciUpper
-      - weight
-      - leftColumns
-      - rightColumns
-      - effectCi
-      - effectCiLayout
-      - effectCiPosition
-      - effectCiDigits
-      - effectHeader
-      - ciHeader
-      - ciBrackets
-      - ciSeparator
+    # Leaf Image elements default to clearWith: '*'. Since this analysis has
+    # only one visible result and it depends on all options, no explicit
+    # clearWith list is needed.
     refs:
       - MetaJam
       - forestploter

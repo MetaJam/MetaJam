@@ -81,6 +81,15 @@ children:
             format: string
             width: large
             enable: (effectCi)
+            suggestedValues:
+              - Effect Size
+              - OR
+              - RR
+              - HR
+              - MD
+              - SMD
+              - Proportion
+              - Prevalence
           - type: TextBox
             name: ciHeader
             format: string
