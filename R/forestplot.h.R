@@ -224,23 +224,6 @@ forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 title="Forest Plot",
                 mode="vector",
                 renderFun=".forestPlot",
-                clearWith=list(
-                    "rowLabel",
-                    "rowType",
-                    "effectSize",
-                    "ciLower",
-                    "ciUpper",
-                    "weight",
-                    "leftColumns",
-                    "rightColumns",
-                    "effectCi",
-                    "effectCiLayout",
-                    "effectCiPosition",
-                    "effectCiDigits",
-                    "effectHeader",
-                    "ciHeader",
-                    "ciBrackets",
-                    "ciSeparator"),
                 refs=list(
                     "MetaJam",
                     "forestploter")))}))
