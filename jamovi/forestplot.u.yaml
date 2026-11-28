@@ -5,7 +5,11 @@ stage: 0
 compilerMode: tame
 children:
   - type: VariableSupplier
-    persistentItems: true
+    # Keep persistentItems false so users can easily track unused variables
+    # across the 8 boxes and avoid duplicates. Reusing Effect Size, CI, or
+    # Weight in Left/Right Columns is a rare case compared to that convenience
+    # (and can be done by duplicating a column in the data).
+    persistentItems: false
     stretchFactor: 1
     permitted:
       - numeric
@@ -58,6 +62,9 @@ children:
           - type: VariablesListBox
             name: rightColumns
             isTarget: true
+
+  - type: CheckBox
+    name: help
 
   - type: CollapseBox
     label: Effect Size & CI

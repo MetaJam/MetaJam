@@ -14,6 +14,7 @@ forestPlot(
   weight,
   leftColumns,
   rightColumns,
+  help = TRUE,
   effectCi = TRUE,
   effectCiLayout = "combined",
   effectCiPosition = "right",
@@ -43,6 +44,8 @@ forestPlot(
 
 \item{rightColumns}{.}
 
+\item{help}{.}
+
 \item{effectCi}{.}
 
 \item{effectCiLayout}{.}
@@ -62,6 +65,7 @@ forestPlot(
 \value{
 A results object containing:
 \tabular{llllll}{
+  \code{results$help} \tab \tab \tab \tab \tab a html \cr
   \code{results$plot} \tab \tab \tab \tab \tab an image \cr
 }
 }

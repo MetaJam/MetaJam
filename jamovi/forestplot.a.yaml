@@ -11,7 +11,7 @@ options:
     type: Data
 
   - name: rowLabel
-    title: Row Label (optional)
+    title: Row Label
     type: Variable
     suggested:
       - id
@@ -21,7 +21,7 @@ options:
       - factor
 
   - name: rowType
-    title: Row Type (optional)
+    title: Row Type
     type: Variable
     suggested:
       - nominal
@@ -53,7 +53,7 @@ options:
       - numeric
 
   - name: weight
-    title: Weight (optional)
+    title: Weight
     type: Variable
     suggested:
       - continuous
@@ -61,7 +61,7 @@ options:
       - numeric
 
   - name: leftColumns
-    title: Left Columns (optional)
+    title: Left Columns
     type: Variables
     permitted:
       - id
@@ -69,12 +69,17 @@ options:
       - numeric
 
   - name: rightColumns
-    title: Right Columns (optional)
+    title: Right Columns
     type: Variables
     permitted:
       - id
       - factor
       - numeric
+
+  - name: help
+    title: Help
+    type: Bool
+    default: true
 
   - name: effectCi
     title: Effect size & CI columns
