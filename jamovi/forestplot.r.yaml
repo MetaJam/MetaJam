@@ -3,6 +3,49 @@ title: Forest Plot Builder
 jrs: "1.1"
 
 items:
+  - name: help
+    type: Html
+    visible: (help)
+    clearWith: []
+    content: |
+      <h2>Help</h2>
+      <p>
+        To create a forest plot, add <strong>Effect Size</strong>,
+        <strong>Lower Confidence Limit</strong>, and
+        <strong>Upper Confidence Limit</strong>. All other variables are
+        optional.
+      </p>
+
+      <h3>Row Type</h3>
+      <p>Use <strong>Row Type</strong> to style rows in the forest plot:</p>
+      <ul>
+        <li><strong>"heading"</strong>: Bolds the Row Label.</li>
+        <li><strong>"item"</strong>: Indents the Row Label.</li>
+        <li>
+          <strong>"summary"</strong>: Bolds the entire row and draws a diamond
+          instead of a square.
+        </li>
+        <li>
+          <strong>Leave the cell blank</strong>: Applies no special styling to
+          that row.
+        </li>
+      </ul>
+      <p>
+        To make data entry easier, capitalization does not matter for these
+        values, and shortened forms are accepted (for example, "HEADING",
+        "head", or "h" all match "heading").
+      </p>
+
+      <h3>Customization</h3>
+      <p>
+        Customization options are intentionally limited to keep the interface
+        simple. If you need additional edits (such as bolding significant
+        p-values or adding footnotes), right-click the plot, choose
+        <strong>Image</strong> &rarr; <strong>Export</strong>, and save it as
+        a <strong>PowerPoint Slide (.pptx)</strong>. The exported plot is
+        editable in PowerPoint.
+      </p>
+
   - name: plotSizeCache
     type: Group
     visible: false
@@ -14,9 +57,23 @@ items:
     type: Image
     mode: vector
     renderFun: .forestPlot
-    # Leaf Image elements default to clearWith: '*'. Since this analysis has
-    # only one visible result and it depends on all options, no explicit
-    # clearWith list is needed.
+    clearWith:
+      - rowLabel
+      - rowType
+      - effectSize
+      - ciLower
+      - ciUpper
+      - weight
+      - leftColumns
+      - rightColumns
+      - effectCi
+      - effectCiLayout
+      - effectCiPosition
+      - effectCiDigits
+      - effectHeader
+      - ciHeader
+      - ciBrackets
+      - ciSeparator
     refs:
       - MetaJam
       - forestploter

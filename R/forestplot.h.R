@@ -14,6 +14,7 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             weight = NULL,
             leftColumns = NULL,
             rightColumns = NULL,
+            help = TRUE,
             effectCi = TRUE,
             effectCiLayout = "combined",
             effectCiPosition = "right",
@@ -87,6 +88,10 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "id",
                     "factor",
                     "numeric"))
+            private$..help <- jmvcore::OptionBool$new(
+                "help",
+                help,
+                default=TRUE)
             private$..effectCi <- jmvcore::OptionBool$new(
                 "effectCi",
                 effectCi,
@@ -149,6 +154,7 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..weight)
             self$.addOption(private$..leftColumns)
             self$.addOption(private$..rightColumns)
+            self$.addOption(private$..help)
             self$.addOption(private$..effectCi)
             self$.addOption(private$..effectCiLayout)
             self$.addOption(private$..effectCiPosition)
@@ -167,6 +173,7 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         weight = function() private$..weight$value,
         leftColumns = function() private$..leftColumns$value,
         rightColumns = function() private$..rightColumns$value,
+        help = function() private$..help$value,
         effectCi = function() private$..effectCi$value,
         effectCiLayout = function() private$..effectCiLayout$value,
         effectCiPosition = function() private$..effectCiPosition$value,
@@ -184,6 +191,7 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..weight = NA,
         ..leftColumns = NA,
         ..rightColumns = NA,
+        ..help = NA,
         ..effectCi = NA,
         ..effectCiLayout = NA,
         ..effectCiPosition = NA,
@@ -198,6 +206,7 @@ forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
     "forestPlotResults",
     inherit = jmvcore::Group,
     active = list(
+        help = function() private$.items[["help"]],
         plotSizeCache = function() private$.items[["plotSizeCache"]],
         plot = function() private$.items[["plot"]]),
     private = list(),
@@ -207,6 +216,12 @@ forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 options=options,
                 name="",
                 title="Forest Plot Builder")
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="help",
+                visible="(help)",
+                clearWith=list(),
+                content="<h2>Help</h2>\n<p>\n  To create a forest plot, add <strong>Effect Size</strong>,\n  <strong>Lower Confidence Limit</strong>, and\n  <strong>Upper Confidence Limit</strong>. All other variables are\n  optional.\n</p>\n\n<h3>Row Type</h3>\n<p>Use <strong>Row Type</strong> to style rows in the forest plot:</p>\n<ul>\n  <li><strong>\"heading\"</strong>: Bolds the Row Label.</li>\n  <li><strong>\"item\"</strong>: Indents the Row Label.</li>\n  <li>\n    <strong>\"summary\"</strong>: Bolds the entire row and draws a diamond\n    instead of a square.\n  </li>\n  <li>\n    <strong>Leave the cell blank</strong>: Applies no special styling to\n    that row.\n  </li>\n</ul>\n<p>\n  To make data entry easier, capitalization does not matter for these\n  values, and shortened forms are accepted (for example, \"HEADING\",\n  \"head\", or \"h\" all match \"heading\").\n</p>\n\n<h3>Customization</h3>\n<p>\n  Customization options are intentionally limited to keep the interface\n  simple. If you need additional edits (such as bolding significant\n  p-values or adding footnotes), right-click the plot, choose\n  <strong>Image</strong> &rarr; <strong>Export</strong>, and save it as\n  a <strong>PowerPoint Slide (.pptx)</strong>. The exported plot is\n  editable in PowerPoint.\n</p>\n"))
             self$add(R6::R6Class(
                 inherit = jmvcore::Group,
                 active = list(),
@@ -224,6 +239,23 @@ forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 title="Forest Plot",
                 mode="vector",
                 renderFun=".forestPlot",
+                clearWith=list(
+                    "rowLabel",
+                    "rowType",
+                    "effectSize",
+                    "ciLower",
+                    "ciUpper",
+                    "weight",
+                    "leftColumns",
+                    "rightColumns",
+                    "effectCi",
+                    "effectCiLayout",
+                    "effectCiPosition",
+                    "effectCiDigits",
+                    "effectHeader",
+                    "ciHeader",
+                    "ciBrackets",
+                    "ciSeparator"),
                 refs=list(
                     "MetaJam",
                     "forestploter")))}))
@@ -261,6 +293,7 @@ forestPlotBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param weight .
 #' @param leftColumns .
 #' @param rightColumns .
+#' @param help .
 #' @param effectCi .
 #' @param effectCiLayout .
 #' @param effectCiPosition .
@@ -271,6 +304,7 @@ forestPlotBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param ciSeparator .
 #' @return A results object containing:
 #' \tabular{llllll}{
+#'   \code{results$help} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$plot} \tab \tab \tab \tab \tab an image \cr
 #' }
 #'
@@ -285,6 +319,7 @@ forestPlot <- function(
     weight,
     leftColumns,
     rightColumns,
+    help = TRUE,
     effectCi = TRUE,
     effectCiLayout = "combined",
     effectCiPosition = "right",
@@ -328,6 +363,7 @@ forestPlot <- function(
         weight = weight,
         leftColumns = leftColumns,
         rightColumns = rightColumns,
+        help = help,
         effectCi = effectCi,
         effectCiLayout = effectCiLayout,
         effectCiPosition = effectCiPosition,
