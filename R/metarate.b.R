@@ -166,9 +166,8 @@ metaRateClass <- R6::R6Class(
 
           updateForestSize(
             image = self$results$plot,
-            model = self$model,
-            sizeCache = self$results$plotSizeCache,
-            renderCall = function() renderRateForest(self, sortKey = sortKey)
+            args = buildRateForestArgs(self, sortKey = sortKey),
+            sizeCache = self$results$plotSizeCache
           )
 
           for (i in seq_along(self$options$subgroupVariables)) {
@@ -184,15 +183,12 @@ metaRateClass <- R6::R6Class(
 
             updateForestSize(
               image = group$subgroupPlot,
-              model = self$subgroupModels[[i]],
+              args = buildRateSubgroupForestArgs(
+                self,
+                key = i,
+                sortKey = subgroupSortKey
+              ),
               sizeCache = self$results$subgroupPlotSizeCache,
-              renderCall = function() {
-                renderRateSubgroupForest(
-                  self,
-                  key = i,
-                  sortKey = subgroupSortKey
-                )
-              },
               sizeCacheKey = self$options$subgroupVariables[[i]]
             )
           }
@@ -208,18 +204,17 @@ metaRateClass <- R6::R6Class(
 
           updateForestSize(
             image = self$results$leaveOneOutPlot,
-            model = self$leaveOneOutModel,
-            sizeCache = self$results$leaveOneOutPlotSizeCache,
-            renderCall = function() {
-              renderLeaveOneOutForest(self, sortKey = leaveOneOutSortKey)
-            }
+            args = buildLeaveOneOutForestArgs(
+              self,
+              sortKey = leaveOneOutSortKey
+            ),
+            sizeCache = self$results$leaveOneOutPlotSizeCache
           )
 
           updateForestSize(
             image = self$results$cumulativePlot,
-            model = self$cumulativeModel,
-            sizeCache = self$results$cumulativePlotSizeCache,
-            renderCall = function() renderCumulativeForest(self)
+            args = buildCumulativeForestArgs(self),
+            sizeCache = self$results$cumulativePlotSizeCache
           )
 
           prepareModelForImages(
@@ -257,15 +252,15 @@ metaRateClass <- R6::R6Class(
     # Render functions: called by jmvcore when the corresponding plot needs to
     # be rendered or exported. They delegate to shared rendering utilities.
     .forestPlot = function(image, ...) {
-      renderRateForest(self, sortKey = image$state$sortKey)
+      renderForest(buildRateForestArgs(self, sortKey = image$state$sortKey))
     },
 
     .subgroupForestPlot = function(image, ...) {
-      renderRateSubgroupForest(
+      renderForest(buildRateSubgroupForestArgs(
         self,
         key = image$parent$key,
         sortKey = image$state$sortKey
-      )
+      ))
     },
 
     .bubblePlot = function(image, ...) {
@@ -273,11 +268,14 @@ metaRateClass <- R6::R6Class(
     },
 
     .leaveOneOutForestPlot = function(image, ...) {
-      renderLeaveOneOutForest(self, sortKey = image$state$sortKey)
+      renderForest(buildLeaveOneOutForestArgs(
+        self,
+        sortKey = image$state$sortKey
+      ))
     },
 
     .cumulativeForestPlot = function(image, ...) {
-      renderCumulativeForest(self)
+      renderForest(buildCumulativeForestArgs(self))
     },
 
     .funnelPlot = function(image, ...) {

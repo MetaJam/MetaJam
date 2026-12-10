@@ -209,11 +209,6 @@ children:
                         suggestedValues:
                           - Favours Experimental
                           - Favours Control
-                  - type: LayoutBox
-                    margin: large
-                    children:
-                      - type: Label
-                        label: "Note: If text overlaps in the forest plot, adjust spacing in the Dimensions tab."
               - type: Content
                 name: dimensions
                 children:
@@ -238,14 +233,15 @@ children:
                               row: 0
                               column: 1
                   - type: CheckBox
-                    name: addrowsCustom
+                    name: calcwidth
                     enable: (forestPlot)
+                  - type: LayoutBox
                     children:
                       - type: TextBox
                         name: addrowsBelowOverall
                         format: number
                         suffix: rows
-                        enable: (forestPlot && addrowsCustom)
+                        enable: (forestPlot)
                   - type: LayoutBox
                     children:
                       - type: TextBox
@@ -274,32 +270,46 @@ children:
                         cell:
                           row: 1
                           column: 1
+                  - type: LayoutBox
+                    children:
+                      - type: CheckBox
+                        name: colgapForestLeftCustom
+                        enable: (forestPlot)
+                        cell:
+                          row: 0
+                          column: 0
                       - type: TextBox
                         name: colgapForestLeft
                         format: number
-                        enable: (forestPlot)
+                        enable: (forestPlot && colgapForestLeftCustom)
                         cell:
-                          row: 2
-                          column: 0
+                          row: 0
+                          column: 1
                       - type: ComboBox
                         name: colgapForestLeftUnit
+                        enable: (forestPlot && colgapForestLeftCustom)
+                        cell:
+                          row: 0
+                          column: 2
+                      - type: CheckBox
+                        name: colgapForestRightCustom
                         enable: (forestPlot)
                         cell:
-                          row: 2
-                          column: 1
+                          row: 1
+                          column: 0
                       - type: TextBox
                         name: colgapForestRight
                         format: number
-                        enable: (forestPlot)
+                        enable: (forestPlot && colgapForestRightCustom)
                         cell:
-                          row: 3
-                          column: 0
+                          row: 1
+                          column: 1
                       - type: ComboBox
                         name: colgapForestRightUnit
-                        enable: (forestPlot)
+                        enable: (forestPlot && colgapForestRightCustom)
                         cell:
-                          row: 3
-                          column: 1
+                          row: 1
+                          column: 2
               - type: Content
                 name: rounding
                 children:
@@ -387,13 +397,6 @@ children:
                 children:
                   - type: LayoutBox
                     children:
-                      - type: CheckBox
-                        name: printSubgroupName
-                        enable: >
-                          ({return (ui['subgroupVariables'].value() || []).length > 0 &&
-                          ui['subgroupForestPlot'].value();})
-                  - type: LayoutBox
-                    children:
                       - type: ComboBox
                         name: subgroupForestLayout
                         enable: >
@@ -419,13 +422,18 @@ children:
                         cell:
                           row: 1
                           column: 1
-                  - type: LayoutBox
+                  - type: CheckBox
+                    name: subgroupForestOverall
+                    enable: >
+                      ({return (ui['subgroupVariables'].value() || []).length > 0 &&
+                      ui['subgroupForestPlot'].value();})
                     children:
                       - type: CheckBox
-                        name: subgroupForestOverall
+                        name: subgroupForestTestOverall
                         enable: >
                           ({return (ui['subgroupVariables'].value() || []).length > 0 &&
-                          ui['subgroupForestPlot'].value();})
+                          ui['subgroupForestPlot'].value() &&
+                          ui['subgroupForestOverall'].value();})
                   - type: LayoutBox
                     children:
                       - type: CheckBox
@@ -445,11 +453,10 @@ children:
                           row: 1
                           column: 0
                       - type: CheckBox
-                        name: subgroupForestTestOverall
+                        name: printSubgroupName
                         enable: >
                           ({return (ui['subgroupVariables'].value() || []).length > 0 &&
-                          ui['subgroupForestPlot'].value() &&
-                          ui['subgroupForestOverall'].value();})
+                          ui['subgroupForestPlot'].value();})
                         cell:
                           row: 2
                           column: 0
@@ -499,11 +506,6 @@ children:
                         suggestedValues:
                           - Favours Experimental
                           - Favours Control
-                  - type: LayoutBox
-                    margin: large
-                    children:
-                      - type: Label
-                        label: "Note: If text overlaps in the forest plot, adjust spacing in the Dimensions tab."
               - type: Content
                 name: dimensions
                 children:
@@ -536,10 +538,11 @@ children:
                               row: 0
                               column: 1
                   - type: CheckBox
-                    name: subgroupAddrowsCustom
+                    name: subgroupCalcwidth
                     enable: >
                       ({return (ui['subgroupVariables'].value() || []).length > 0 &&
                       ui['subgroupForestPlot'].value();})
+                  - type: LayoutBox
                     children:
                       - type: TextBox
                         name: subgroupAddrowsBelowOverall
@@ -547,8 +550,7 @@ children:
                         suffix: rows
                         enable: >
                           ({return (ui['subgroupVariables'].value() || []).length > 0 &&
-                          ui['subgroupForestPlot'].value() &&
-                          ui['subgroupAddrowsCustom'].value();})
+                          ui['subgroupForestPlot'].value();})
                   - type: LayoutBox
                     children:
                       - type: TextBox
@@ -585,40 +587,62 @@ children:
                         cell:
                           row: 1
                           column: 1
+                  - type: LayoutBox
+                    children:
+                      - type: CheckBox
+                        name: subgroupColgapForestLeftCustom
+                        enable: >
+                          ({return (ui['subgroupVariables'].value() || []).length > 0 &&
+                          ui['subgroupForestPlot'].value();})
+                        cell:
+                          row: 0
+                          column: 0
                       - type: TextBox
                         name: subgroupColgapForestLeft
                         format: number
                         enable: >
                           ({return (ui['subgroupVariables'].value() || []).length > 0 &&
-                          ui['subgroupForestPlot'].value();})
+                          ui['subgroupForestPlot'].value() &&
+                          ui['subgroupColgapForestLeftCustom'].value();})
                         cell:
-                          row: 2
-                          column: 0
+                          row: 0
+                          column: 1
                       - type: ComboBox
                         name: subgroupColgapForestLeftUnit
                         enable: >
                           ({return (ui['subgroupVariables'].value() || []).length > 0 &&
+                          ui['subgroupForestPlot'].value() &&
+                          ui['subgroupColgapForestLeftCustom'].value();})
+                        cell:
+                          row: 0
+                          column: 2
+                      - type: CheckBox
+                        name: subgroupColgapForestRightCustom
+                        enable: >
+                          ({return (ui['subgroupVariables'].value() || []).length > 0 &&
                           ui['subgroupForestPlot'].value();})
                         cell:
-                          row: 2
-                          column: 1
+                          row: 1
+                          column: 0
                       - type: TextBox
                         name: subgroupColgapForestRight
                         format: number
                         enable: >
                           ({return (ui['subgroupVariables'].value() || []).length > 0 &&
-                          ui['subgroupForestPlot'].value();})
+                          ui['subgroupForestPlot'].value() &&
+                          ui['subgroupColgapForestRightCustom'].value();})
                         cell:
-                          row: 3
-                          column: 0
+                          row: 1
+                          column: 1
                       - type: ComboBox
                         name: subgroupColgapForestRightUnit
                         enable: >
                           ({return (ui['subgroupVariables'].value() || []).length > 0 &&
-                          ui['subgroupForestPlot'].value();})
+                          ui['subgroupForestPlot'].value() &&
+                          ui['subgroupColgapForestRightCustom'].value();})
                         cell:
-                          row: 3
-                          column: 1
+                          row: 1
+                          column: 2
               - type: Content
                 name: rounding
                 children:
@@ -859,14 +883,15 @@ children:
                               row: 0
                               column: 1
                   - type: CheckBox
-                    name: leaveOneOutAddrowsCustom
+                    name: leaveOneOutCalcwidth
                     enable: (leaveOneOut && leaveOneOutForestPlot)
+                  - type: LayoutBox
                     children:
                       - type: TextBox
                         name: leaveOneOutAddrowsBelowOverall
                         format: number
                         suffix: rows
-                        enable: (leaveOneOut && leaveOneOutForestPlot && leaveOneOutAddrowsCustom)
+                        enable: (leaveOneOut && leaveOneOutForestPlot)
                   - type: LayoutBox
                     children:
                       - type: TextBox
@@ -895,32 +920,46 @@ children:
                         cell:
                           row: 1
                           column: 1
+                  - type: LayoutBox
+                    children:
+                      - type: CheckBox
+                        name: leaveOneOutColgapForestLeftCustom
+                        enable: (leaveOneOut && leaveOneOutForestPlot)
+                        cell:
+                          row: 0
+                          column: 0
                       - type: TextBox
                         name: leaveOneOutColgapForestLeft
                         format: number
-                        enable: (leaveOneOut && leaveOneOutForestPlot)
+                        enable: (leaveOneOut && leaveOneOutForestPlot && leaveOneOutColgapForestLeftCustom)
                         cell:
-                          row: 2
-                          column: 0
+                          row: 0
+                          column: 1
                       - type: ComboBox
                         name: leaveOneOutColgapForestLeftUnit
+                        enable: (leaveOneOut && leaveOneOutForestPlot && leaveOneOutColgapForestLeftCustom)
+                        cell:
+                          row: 0
+                          column: 2
+                      - type: CheckBox
+                        name: leaveOneOutColgapForestRightCustom
                         enable: (leaveOneOut && leaveOneOutForestPlot)
                         cell:
-                          row: 2
-                          column: 1
+                          row: 1
+                          column: 0
                       - type: TextBox
                         name: leaveOneOutColgapForestRight
                         format: number
-                        enable: (leaveOneOut && leaveOneOutForestPlot)
+                        enable: (leaveOneOut && leaveOneOutForestPlot && leaveOneOutColgapForestRightCustom)
                         cell:
-                          row: 3
-                          column: 0
+                          row: 1
+                          column: 1
                       - type: ComboBox
                         name: leaveOneOutColgapForestRightUnit
-                        enable: (leaveOneOut && leaveOneOutForestPlot)
+                        enable: (leaveOneOut && leaveOneOutForestPlot && leaveOneOutColgapForestRightCustom)
                         cell:
-                          row: 3
-                          column: 1
+                          row: 1
+                          column: 2
               - type: Content
                 name: rounding
                 children:
@@ -1037,14 +1076,15 @@ children:
                               row: 0
                               column: 1
                   - type: CheckBox
-                    name: cumulativeAddrowsCustom
+                    name: cumulativeCalcwidth
                     enable: (cumulative && cumulativeForestPlot)
+                  - type: LayoutBox
                     children:
                       - type: TextBox
                         name: cumulativeAddrowsBelowOverall
                         format: number
                         suffix: rows
-                        enable: (cumulative && cumulativeForestPlot && cumulativeAddrowsCustom)
+                        enable: (cumulative && cumulativeForestPlot)
                   - type: LayoutBox
                     children:
                       - type: TextBox
@@ -1073,32 +1113,46 @@ children:
                         cell:
                           row: 1
                           column: 1
+                  - type: LayoutBox
+                    children:
+                      - type: CheckBox
+                        name: cumulativeColgapForestLeftCustom
+                        enable: (cumulative && cumulativeForestPlot)
+                        cell:
+                          row: 0
+                          column: 0
                       - type: TextBox
                         name: cumulativeColgapForestLeft
                         format: number
-                        enable: (cumulative && cumulativeForestPlot)
+                        enable: (cumulative && cumulativeForestPlot && cumulativeColgapForestLeftCustom)
                         cell:
-                          row: 2
-                          column: 0
+                          row: 0
+                          column: 1
                       - type: ComboBox
                         name: cumulativeColgapForestLeftUnit
+                        enable: (cumulative && cumulativeForestPlot && cumulativeColgapForestLeftCustom)
+                        cell:
+                          row: 0
+                          column: 2
+                      - type: CheckBox
+                        name: cumulativeColgapForestRightCustom
                         enable: (cumulative && cumulativeForestPlot)
                         cell:
-                          row: 2
-                          column: 1
+                          row: 1
+                          column: 0
                       - type: TextBox
                         name: cumulativeColgapForestRight
                         format: number
-                        enable: (cumulative && cumulativeForestPlot)
+                        enable: (cumulative && cumulativeForestPlot && cumulativeColgapForestRightCustom)
                         cell:
-                          row: 3
-                          column: 0
+                          row: 1
+                          column: 1
                       - type: ComboBox
                         name: cumulativeColgapForestRightUnit
-                        enable: (cumulative && cumulativeForestPlot)
+                        enable: (cumulative && cumulativeForestPlot && cumulativeColgapForestRightCustom)
                         cell:
-                          row: 3
-                          column: 1
+                          row: 1
+                          column: 2
               - type: Content
                 name: rounding
                 children:

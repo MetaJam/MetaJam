@@ -2,7 +2,7 @@
 
 - **New Analysis:** Added Single Proportions Meta-Analysis.
 - Added the Prescription Opioid Misuse sample dataset to jamovi's Data Library.
-- In jamovi 28.3.0 and later, all plots throughout MetaJam are now rendered as SVG instead of PNG, providing sharper, higher-quality graphics.
+- In jamovi 28.3 and later, all plots throughout MetaJam are now rendered as SVG instead of PNG, providing sharper, higher-quality graphics.
 - Fixed an issue on Linux that caused forest plots to appear cropped.
 - General bug-fixes and improvements.
 

@@ -1,6 +1,6 @@
 #' Compute a Single Means Meta-Analysis Model
 #'
-#' Builds the shared argument list via `buildMeanArgs()` and calls
+#' Builds the shared argument list via `buildMeanModelArgs()` and calls
 #' `meta::metamean()`.
 #'
 #' @param self The jamovi `self` object.
@@ -14,7 +14,7 @@ computeMeanModel <- function(self) {
     return(cached)
   }
 
-  args <- buildMeanArgs(self)
+  args <- buildMeanModelArgs(self)
   if (is.null(args)) {
     return()
   }
@@ -54,10 +54,10 @@ computeMeanSubgroupModels <- function(self) {
   # image rendering or save/export), it means its calculation failed during the
   # .run() phase and threw an error. In these later phases, jamovi clears
   # self$data and it becomes NULL. If we attempted to recalculate the missing
-  # model with NULL data via buildMeanArgs(), it would crash with a new,
+  # model with NULL data via buildMeanModelArgs(), it would crash with a new,
   # confusing error that masks the original .run() failure. To prevent this,
-  # buildMeanArgs() checks if data is NULL and safely aborts, ensuring the true
-  # error is shown.
+  # buildMeanModelArgs() checks if data is NULL and safely aborts, ensuring the
+  # true error is shown.
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
@@ -75,7 +75,7 @@ computeMeanSubgroupModels <- function(self) {
     return(models)
   }
 
-  args <- buildMeanArgs(self)
+  args <- buildMeanModelArgs(self)
   if (is.null(args)) {
     return(models)
   }
@@ -103,66 +103,64 @@ computeMeanSubgroupModels <- function(self) {
 }
 
 
-#' Render a Metamean-Specific Forest Plot
+#' Build Metamean-Specific Forest Plot Arguments
 #'
 #' Adds metamean-specific rounding arguments for the Mean and SD columns and
-#' delegates to `renderForest()`. Unlike a two-group metacont forest, a
+#' delegates to `buildForestArgs()`. Unlike a two-group metacont forest, a
 #' single-group mean forest has no Experimental / Control column headers to
 #' attach: the Mean / SD / Total columns describe the one observed group.
 #'
 #' @param self The jamovi `self` object.
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the model is unavailable.
 #' @noRd
-renderMeanForest <- function(self, sortKey) {
+buildMeanForestArgs <- function(self, sortKey) {
   model <- self$model
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
-  renderForest(
+  buildForestArgs(
     model,
     options,
     sortKey = sortKey,
     digits.mean = as.integer(options$digitsMean),
     digits.sd = as.integer(options$digitsSd)
   )
-
-  TRUE
 }
 
 
-#' Render a Metamean Subgroup Forest Plot
+#' Build Metamean Subgroup Forest Plot Arguments
 #'
 #' Adds metamean-specific rounding arguments for the Mean and SD columns and
-#' delegates to `renderSubgroupForest()`. Unlike a two-group metacont forest,
+#' delegates to `buildSubgroupForestArgs()`. Unlike a two-group metacont forest,
 #' no Experimental / Control column headers are supplied because every study
 #' contributes one Mean / SD / Total set.
 #'
 #' @param self The jamovi `self` object.
 #' @param key The jamovi array item key (e.g., `image$parent$key`).
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the subgroup model is unavailable.
 #' @noRd
-renderMeanSubgroupForest <- function(self, key, sortKey) {
+buildMeanSubgroupForestArgs <- function(self, key, sortKey) {
   model <- self$subgroupModels[[key]]
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
-  renderSubgroupForest(
+  buildSubgroupForestArgs(
     model,
     options,
     sortKey = sortKey,
     digits.mean = as.integer(options$subgroupDigitsMean),
     digits.sd = as.integer(options$subgroupDigitsSd)
   )
-
-  TRUE
 }
 
 
@@ -180,7 +178,7 @@ renderMeanSubgroupForest <- function(self, key, sortKey) {
 #' @return A named list of arguments for `meta::metamean()`, or `NULL`
 #'   if required columns are missing.
 #' @noRd
-buildMeanArgs <- function(self) {
+buildMeanModelArgs <- function(self) {
   data <- self$data
   options <- self$options
   required <- c("mean", "sd", "n")

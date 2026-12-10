@@ -1,6 +1,6 @@
 #' Compute a Single Incidence Rates Meta-Analysis Model
 #'
-#' Builds the shared argument list via `buildRateArgs()` and calls
+#' Builds the shared argument list via `buildRateModelArgs()` and calls
 #' `meta::metarate()`.
 #'
 #' @param self The jamovi `self` object.
@@ -14,7 +14,7 @@ computeRateModel <- function(self) {
     return(cached)
   }
 
-  args <- buildRateArgs(self)
+  args <- buildRateModelArgs(self)
   if (is.null(args)) {
     return()
   }
@@ -54,10 +54,10 @@ computeRateSubgroupModels <- function(self) {
   # image rendering or save/export), it means its calculation failed during the
   # .run() phase and threw an error. In these later phases, jamovi clears
   # self$data and it becomes NULL. If we attempted to recalculate the missing
-  # model with NULL data via buildRateArgs(), it would crash with a new,
+  # model with NULL data via buildRateModelArgs(), it would crash with a new,
   # confusing error that masks the original .run() failure. To prevent this,
-  # buildRateArgs() checks if data is NULL and safely aborts, ensuring the true
-  # error is shown.
+  # buildRateModelArgs() checks if data is NULL and safely aborts, ensuring the
+  # true error is shown.
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
@@ -75,7 +75,7 @@ computeRateSubgroupModels <- function(self) {
     return(models)
   }
 
-  args <- buildRateArgs(self)
+  args <- buildRateModelArgs(self)
   if (is.null(args)) {
     return(models)
   }
@@ -103,22 +103,23 @@ computeRateSubgroupModels <- function(self) {
 }
 
 
-#' Render a Metarate-Specific Forest Plot
+#' Build Metarate-Specific Forest Plot Arguments
 #'
-#' Delegates to `renderForest()`. Single-rate models display one
+#' Delegates to `buildForestArgs()`. Single-rate models display one
 #' Events / Person-Time group per study and require no two-group header
 #' attachments.
 #'
 #' @param self The jamovi `self` object.
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the model is unavailable.
 #' @noRd
-renderRateForest <- function(self, sortKey) {
+buildRateForestArgs <- function(self, sortKey) {
   model <- self$model
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
   args <- list(
@@ -135,29 +136,28 @@ renderRateForest <- function(self, sortKey) {
     args$digits.time <- as.integer(options$digitsTime)
   }
 
-  do.call(renderForest, args)
-
-  TRUE
+  do.call(buildForestArgs, args)
 }
 
 
-#' Render a Metarate Subgroup Forest Plot
+#' Build Metarate Subgroup Forest Plot Arguments
 #'
-#' Delegates to `renderSubgroupForest()`. Single-rate models display one
+#' Delegates to `buildSubgroupForestArgs()`. Single-rate models display one
 #' Events / Person-Time group per study and require no two-group header
 #' attachments.
 #'
 #' @param self The jamovi `self` object.
 #' @param key The jamovi array item key (e.g., `image$parent$key`).
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the subgroup model is unavailable.
 #' @noRd
-renderRateSubgroupForest <- function(self, key, sortKey) {
+buildRateSubgroupForestArgs <- function(self, key, sortKey) {
   model <- self$subgroupModels[[key]]
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
   args <- list(
@@ -174,9 +174,7 @@ renderRateSubgroupForest <- function(self, key, sortKey) {
     args$digits.time <- as.integer(options$subgroupDigitsTime)
   }
 
-  do.call(renderSubgroupForest, args)
-
-  TRUE
+  do.call(buildSubgroupForestArgs, args)
 }
 
 
@@ -194,7 +192,7 @@ renderRateSubgroupForest <- function(self, key, sortKey) {
 #' @return A named list of arguments for `meta::metarate()`, or `NULL`
 #'   if required columns are missing.
 #' @noRd
-buildRateArgs <- function(self) {
+buildRateModelArgs <- function(self) {
   data <- self$data
   options <- self$options
   required <- c("event", "time")

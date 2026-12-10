@@ -24,7 +24,7 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             sortBy = "none",
             sortDirection = "asc",
             sortVariable = NULL,
-            forestTestOverall = FALSE,
+            forestTestOverall = TRUE,
             forestDetails = FALSE,
             forestPrintI2Ci = FALSE,
             forestPrintTau2Ci = FALSE,
@@ -33,14 +33,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             xlimCustom = FALSE,
             xlimLower = -1,
             xlimUpper = 1,
-            addrowsCustom = FALSE,
+            calcwidth = TRUE,
             addrowsBelowOverall = 0,
             colgapLeft = 2,
             colgapLeftUnit = "mm",
             colgapRight = 2,
             colgapRightUnit = "mm",
+            colgapForestLeftCustom = FALSE,
             colgapForestLeft = 2,
             colgapForestLeftUnit = "mm",
+            colgapForestRightCustom = FALSE,
             colgapForestRight = 2,
             colgapForestRightUnit = "mm",
             digitsEffect = "2",
@@ -54,15 +56,15 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             subgroupSummary = TRUE,
             subgroupForestPlot = TRUE,
             subgroupForestMode = "general",
-            printSubgroupName = TRUE,
             subgroupForestLayout = "meta",
             subgroupSortBy = "none",
             subgroupSortDirection = "asc",
             subgroupSortVariable = NULL,
             subgroupForestOverall = TRUE,
+            subgroupForestTestOverall = TRUE,
             subgroupForestTestSubgroup = TRUE,
             subgroupForestTestEffect = FALSE,
-            subgroupForestTestOverall = FALSE,
+            printSubgroupName = TRUE,
             subgroupForestPrintI2Ci = FALSE,
             subgroupForestPrintTau2Ci = FALSE,
             subgroupForestDetails = FALSE,
@@ -71,14 +73,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             subgroupXlimCustom = FALSE,
             subgroupXlimLower = -1,
             subgroupXlimUpper = 1,
-            subgroupAddrowsCustom = FALSE,
+            subgroupCalcwidth = TRUE,
             subgroupAddrowsBelowOverall = 0,
             subgroupColgapLeft = 2,
             subgroupColgapLeftUnit = "mm",
             subgroupColgapRight = 2,
             subgroupColgapRightUnit = "mm",
+            subgroupColgapForestLeftCustom = FALSE,
             subgroupColgapForestLeft = 2,
             subgroupColgapForestLeftUnit = "mm",
+            subgroupColgapForestRightCustom = FALSE,
             subgroupColgapForestRight = 2,
             subgroupColgapForestRightUnit = "mm",
             subgroupDigitsEffect = "2",
@@ -110,14 +114,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             leaveOneOutXlimCustom = FALSE,
             leaveOneOutXlimLower = -1,
             leaveOneOutXlimUpper = 1,
-            leaveOneOutAddrowsCustom = FALSE,
+            leaveOneOutCalcwidth = TRUE,
             leaveOneOutAddrowsBelowOverall = 0,
             leaveOneOutColgapLeft = 2,
             leaveOneOutColgapLeftUnit = "mm",
             leaveOneOutColgapRight = 2,
             leaveOneOutColgapRightUnit = "mm",
+            leaveOneOutColgapForestLeftCustom = FALSE,
             leaveOneOutColgapForestLeft = 2,
             leaveOneOutColgapForestLeftUnit = "mm",
+            leaveOneOutColgapForestRightCustom = FALSE,
             leaveOneOutColgapForestRight = 2,
             leaveOneOutColgapForestRightUnit = "mm",
             leaveOneOutDigitsEffect = "2",
@@ -139,14 +145,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             cumulativeXlimCustom = FALSE,
             cumulativeXlimLower = -1,
             cumulativeXlimUpper = 1,
-            cumulativeAddrowsCustom = FALSE,
+            cumulativeCalcwidth = TRUE,
             cumulativeAddrowsBelowOverall = 0,
             cumulativeColgapLeft = 2,
             cumulativeColgapLeftUnit = "mm",
             cumulativeColgapRight = 2,
             cumulativeColgapRightUnit = "mm",
+            cumulativeColgapForestLeftCustom = FALSE,
             cumulativeColgapForestLeft = 2,
             cumulativeColgapForestLeftUnit = "mm",
+            cumulativeColgapForestRightCustom = FALSE,
             cumulativeColgapForestRight = 2,
             cumulativeColgapForestRightUnit = "mm",
             cumulativeDigitsEffect = "2",
@@ -287,9 +295,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 forestLayout,
                 options=list(
                     "meta",
+                    "meta8",
                     "RevMan5",
-                    "JAMA",
-                    "BMJ"),
+                    "BMJ",
+                    "JAMA"),
                 default="meta")
             private$..sortBy <- jmvcore::OptionString$new(
                 "sortBy",
@@ -313,7 +322,7 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             private$..forestTestOverall <- jmvcore::OptionBool$new(
                 "forestTestOverall",
                 forestTestOverall,
-                default=FALSE)
+                default=TRUE)
             private$..forestDetails <- jmvcore::OptionBool$new(
                 "forestDetails",
                 forestDetails,
@@ -346,10 +355,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "xlimUpper",
                 xlimUpper,
                 default=1)
-            private$..addrowsCustom <- jmvcore::OptionBool$new(
-                "addrowsCustom",
-                addrowsCustom,
-                default=FALSE)
+            private$..calcwidth <- jmvcore::OptionBool$new(
+                "calcwidth",
+                calcwidth,
+                default=TRUE)
             private$..addrowsBelowOverall <- jmvcore::OptionInteger$new(
                 "addrowsBelowOverall",
                 addrowsBelowOverall,
@@ -381,6 +390,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cm",
                     "inch"),
                 default="mm")
+            private$..colgapForestLeftCustom <- jmvcore::OptionBool$new(
+                "colgapForestLeftCustom",
+                colgapForestLeftCustom,
+                default=FALSE)
             private$..colgapForestLeft <- jmvcore::OptionNumber$new(
                 "colgapForestLeft",
                 colgapForestLeft,
@@ -394,6 +407,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cm",
                     "inch"),
                 default="mm")
+            private$..colgapForestRightCustom <- jmvcore::OptionBool$new(
+                "colgapForestRightCustom",
+                colgapForestRightCustom,
+                default=FALSE)
             private$..colgapForestRight <- jmvcore::OptionNumber$new(
                 "colgapForestRight",
                 colgapForestRight,
@@ -492,19 +509,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "dimensions",
                     "rounding"),
                 default="general")
-            private$..printSubgroupName <- jmvcore::OptionBool$new(
-                "printSubgroupName",
-                printSubgroupName,
-                default=TRUE)
             private$..subgroupForestLayout <- jmvcore::OptionList$new(
                 "subgroupForestLayout",
                 subgroupForestLayout,
                 options=list(
                     "meta",
-                    "subgroup",
+                    "meta8",
                     "RevMan5",
+                    "BMJ",
                     "JAMA",
-                    "BMJ"),
+                    "subgroup"),
                 default="meta")
             private$..subgroupSortBy <- jmvcore::OptionString$new(
                 "subgroupSortBy",
@@ -529,6 +543,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "subgroupForestOverall",
                 subgroupForestOverall,
                 default=TRUE)
+            private$..subgroupForestTestOverall <- jmvcore::OptionBool$new(
+                "subgroupForestTestOverall",
+                subgroupForestTestOverall,
+                default=TRUE)
             private$..subgroupForestTestSubgroup <- jmvcore::OptionBool$new(
                 "subgroupForestTestSubgroup",
                 subgroupForestTestSubgroup,
@@ -537,10 +555,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "subgroupForestTestEffect",
                 subgroupForestTestEffect,
                 default=FALSE)
-            private$..subgroupForestTestOverall <- jmvcore::OptionBool$new(
-                "subgroupForestTestOverall",
-                subgroupForestTestOverall,
-                default=FALSE)
+            private$..printSubgroupName <- jmvcore::OptionBool$new(
+                "printSubgroupName",
+                printSubgroupName,
+                default=TRUE)
             private$..subgroupForestPrintI2Ci <- jmvcore::OptionBool$new(
                 "subgroupForestPrintI2Ci",
                 subgroupForestPrintI2Ci,
@@ -573,10 +591,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "subgroupXlimUpper",
                 subgroupXlimUpper,
                 default=1)
-            private$..subgroupAddrowsCustom <- jmvcore::OptionBool$new(
-                "subgroupAddrowsCustom",
-                subgroupAddrowsCustom,
-                default=FALSE)
+            private$..subgroupCalcwidth <- jmvcore::OptionBool$new(
+                "subgroupCalcwidth",
+                subgroupCalcwidth,
+                default=TRUE)
             private$..subgroupAddrowsBelowOverall <- jmvcore::OptionInteger$new(
                 "subgroupAddrowsBelowOverall",
                 subgroupAddrowsBelowOverall,
@@ -608,6 +626,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cm",
                     "inch"),
                 default="mm")
+            private$..subgroupColgapForestLeftCustom <- jmvcore::OptionBool$new(
+                "subgroupColgapForestLeftCustom",
+                subgroupColgapForestLeftCustom,
+                default=FALSE)
             private$..subgroupColgapForestLeft <- jmvcore::OptionNumber$new(
                 "subgroupColgapForestLeft",
                 subgroupColgapForestLeft,
@@ -621,6 +643,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cm",
                     "inch"),
                 default="mm")
+            private$..subgroupColgapForestRightCustom <- jmvcore::OptionBool$new(
+                "subgroupColgapForestRightCustom",
+                subgroupColgapForestRightCustom,
+                default=FALSE)
             private$..subgroupColgapForestRight <- jmvcore::OptionNumber$new(
                 "subgroupColgapForestRight",
                 subgroupColgapForestRight,
@@ -758,9 +784,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 leaveOneOutForestLayout,
                 options=list(
                     "meta",
+                    "meta8",
                     "RevMan5",
-                    "JAMA",
-                    "BMJ"),
+                    "BMJ",
+                    "JAMA"),
                 default="meta")
             private$..leaveOneOutSortBy <- jmvcore::OptionString$new(
                 "leaveOneOutSortBy",
@@ -805,10 +832,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "leaveOneOutXlimUpper",
                 leaveOneOutXlimUpper,
                 default=1)
-            private$..leaveOneOutAddrowsCustom <- jmvcore::OptionBool$new(
-                "leaveOneOutAddrowsCustom",
-                leaveOneOutAddrowsCustom,
-                default=FALSE)
+            private$..leaveOneOutCalcwidth <- jmvcore::OptionBool$new(
+                "leaveOneOutCalcwidth",
+                leaveOneOutCalcwidth,
+                default=TRUE)
             private$..leaveOneOutAddrowsBelowOverall <- jmvcore::OptionInteger$new(
                 "leaveOneOutAddrowsBelowOverall",
                 leaveOneOutAddrowsBelowOverall,
@@ -840,6 +867,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cm",
                     "inch"),
                 default="mm")
+            private$..leaveOneOutColgapForestLeftCustom <- jmvcore::OptionBool$new(
+                "leaveOneOutColgapForestLeftCustom",
+                leaveOneOutColgapForestLeftCustom,
+                default=FALSE)
             private$..leaveOneOutColgapForestLeft <- jmvcore::OptionNumber$new(
                 "leaveOneOutColgapForestLeft",
                 leaveOneOutColgapForestLeft,
@@ -853,6 +884,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cm",
                     "inch"),
                 default="mm")
+            private$..leaveOneOutColgapForestRightCustom <- jmvcore::OptionBool$new(
+                "leaveOneOutColgapForestRightCustom",
+                leaveOneOutColgapForestRightCustom,
+                default=FALSE)
             private$..leaveOneOutColgapForestRight <- jmvcore::OptionNumber$new(
                 "leaveOneOutColgapForestRight",
                 leaveOneOutColgapForestRight,
@@ -956,9 +991,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 cumulativeForestLayout,
                 options=list(
                     "meta",
+                    "meta8",
                     "RevMan5",
-                    "JAMA",
-                    "BMJ"),
+                    "BMJ",
+                    "JAMA"),
                 default="meta")
             private$..cumulativeForestDetails <- jmvcore::OptionBool$new(
                 "cumulativeForestDetails",
@@ -984,10 +1020,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "cumulativeXlimUpper",
                 cumulativeXlimUpper,
                 default=1)
-            private$..cumulativeAddrowsCustom <- jmvcore::OptionBool$new(
-                "cumulativeAddrowsCustom",
-                cumulativeAddrowsCustom,
-                default=FALSE)
+            private$..cumulativeCalcwidth <- jmvcore::OptionBool$new(
+                "cumulativeCalcwidth",
+                cumulativeCalcwidth,
+                default=TRUE)
             private$..cumulativeAddrowsBelowOverall <- jmvcore::OptionInteger$new(
                 "cumulativeAddrowsBelowOverall",
                 cumulativeAddrowsBelowOverall,
@@ -1019,6 +1055,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cm",
                     "inch"),
                 default="mm")
+            private$..cumulativeColgapForestLeftCustom <- jmvcore::OptionBool$new(
+                "cumulativeColgapForestLeftCustom",
+                cumulativeColgapForestLeftCustom,
+                default=FALSE)
             private$..cumulativeColgapForestLeft <- jmvcore::OptionNumber$new(
                 "cumulativeColgapForestLeft",
                 cumulativeColgapForestLeft,
@@ -1032,6 +1072,10 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cm",
                     "inch"),
                 default="mm")
+            private$..cumulativeColgapForestRightCustom <- jmvcore::OptionBool$new(
+                "cumulativeColgapForestRightCustom",
+                cumulativeColgapForestRightCustom,
+                default=FALSE)
             private$..cumulativeColgapForestRight <- jmvcore::OptionNumber$new(
                 "cumulativeColgapForestRight",
                 cumulativeColgapForestRight,
@@ -1270,14 +1314,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..xlimCustom)
             self$.addOption(private$..xlimLower)
             self$.addOption(private$..xlimUpper)
-            self$.addOption(private$..addrowsCustom)
+            self$.addOption(private$..calcwidth)
             self$.addOption(private$..addrowsBelowOverall)
             self$.addOption(private$..colgapLeft)
             self$.addOption(private$..colgapLeftUnit)
             self$.addOption(private$..colgapRight)
             self$.addOption(private$..colgapRightUnit)
+            self$.addOption(private$..colgapForestLeftCustom)
             self$.addOption(private$..colgapForestLeft)
             self$.addOption(private$..colgapForestLeftUnit)
+            self$.addOption(private$..colgapForestRightCustom)
             self$.addOption(private$..colgapForestRight)
             self$.addOption(private$..colgapForestRightUnit)
             self$.addOption(private$..digitsEffect)
@@ -1291,15 +1337,15 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..subgroupSummary)
             self$.addOption(private$..subgroupForestPlot)
             self$.addOption(private$..subgroupForestMode)
-            self$.addOption(private$..printSubgroupName)
             self$.addOption(private$..subgroupForestLayout)
             self$.addOption(private$..subgroupSortBy)
             self$.addOption(private$..subgroupSortDirection)
             self$.addOption(private$..subgroupSortVariable)
             self$.addOption(private$..subgroupForestOverall)
+            self$.addOption(private$..subgroupForestTestOverall)
             self$.addOption(private$..subgroupForestTestSubgroup)
             self$.addOption(private$..subgroupForestTestEffect)
-            self$.addOption(private$..subgroupForestTestOverall)
+            self$.addOption(private$..printSubgroupName)
             self$.addOption(private$..subgroupForestPrintI2Ci)
             self$.addOption(private$..subgroupForestPrintTau2Ci)
             self$.addOption(private$..subgroupForestDetails)
@@ -1308,14 +1354,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..subgroupXlimCustom)
             self$.addOption(private$..subgroupXlimLower)
             self$.addOption(private$..subgroupXlimUpper)
-            self$.addOption(private$..subgroupAddrowsCustom)
+            self$.addOption(private$..subgroupCalcwidth)
             self$.addOption(private$..subgroupAddrowsBelowOverall)
             self$.addOption(private$..subgroupColgapLeft)
             self$.addOption(private$..subgroupColgapLeftUnit)
             self$.addOption(private$..subgroupColgapRight)
             self$.addOption(private$..subgroupColgapRightUnit)
+            self$.addOption(private$..subgroupColgapForestLeftCustom)
             self$.addOption(private$..subgroupColgapForestLeft)
             self$.addOption(private$..subgroupColgapForestLeftUnit)
+            self$.addOption(private$..subgroupColgapForestRightCustom)
             self$.addOption(private$..subgroupColgapForestRight)
             self$.addOption(private$..subgroupColgapForestRightUnit)
             self$.addOption(private$..subgroupDigitsEffect)
@@ -1346,14 +1394,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..leaveOneOutXlimCustom)
             self$.addOption(private$..leaveOneOutXlimLower)
             self$.addOption(private$..leaveOneOutXlimUpper)
-            self$.addOption(private$..leaveOneOutAddrowsCustom)
+            self$.addOption(private$..leaveOneOutCalcwidth)
             self$.addOption(private$..leaveOneOutAddrowsBelowOverall)
             self$.addOption(private$..leaveOneOutColgapLeft)
             self$.addOption(private$..leaveOneOutColgapLeftUnit)
             self$.addOption(private$..leaveOneOutColgapRight)
             self$.addOption(private$..leaveOneOutColgapRightUnit)
+            self$.addOption(private$..leaveOneOutColgapForestLeftCustom)
             self$.addOption(private$..leaveOneOutColgapForestLeft)
             self$.addOption(private$..leaveOneOutColgapForestLeftUnit)
+            self$.addOption(private$..leaveOneOutColgapForestRightCustom)
             self$.addOption(private$..leaveOneOutColgapForestRight)
             self$.addOption(private$..leaveOneOutColgapForestRightUnit)
             self$.addOption(private$..leaveOneOutDigitsEffect)
@@ -1375,14 +1425,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..cumulativeXlimCustom)
             self$.addOption(private$..cumulativeXlimLower)
             self$.addOption(private$..cumulativeXlimUpper)
-            self$.addOption(private$..cumulativeAddrowsCustom)
+            self$.addOption(private$..cumulativeCalcwidth)
             self$.addOption(private$..cumulativeAddrowsBelowOverall)
             self$.addOption(private$..cumulativeColgapLeft)
             self$.addOption(private$..cumulativeColgapLeftUnit)
             self$.addOption(private$..cumulativeColgapRight)
             self$.addOption(private$..cumulativeColgapRightUnit)
+            self$.addOption(private$..cumulativeColgapForestLeftCustom)
             self$.addOption(private$..cumulativeColgapForestLeft)
             self$.addOption(private$..cumulativeColgapForestLeftUnit)
+            self$.addOption(private$..cumulativeColgapForestRightCustom)
             self$.addOption(private$..cumulativeColgapForestRight)
             self$.addOption(private$..cumulativeColgapForestRightUnit)
             self$.addOption(private$..cumulativeDigitsEffect)
@@ -1446,14 +1498,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         xlimCustom = function() private$..xlimCustom$value,
         xlimLower = function() private$..xlimLower$value,
         xlimUpper = function() private$..xlimUpper$value,
-        addrowsCustom = function() private$..addrowsCustom$value,
+        calcwidth = function() private$..calcwidth$value,
         addrowsBelowOverall = function() private$..addrowsBelowOverall$value,
         colgapLeft = function() private$..colgapLeft$value,
         colgapLeftUnit = function() private$..colgapLeftUnit$value,
         colgapRight = function() private$..colgapRight$value,
         colgapRightUnit = function() private$..colgapRightUnit$value,
+        colgapForestLeftCustom = function() private$..colgapForestLeftCustom$value,
         colgapForestLeft = function() private$..colgapForestLeft$value,
         colgapForestLeftUnit = function() private$..colgapForestLeftUnit$value,
+        colgapForestRightCustom = function() private$..colgapForestRightCustom$value,
         colgapForestRight = function() private$..colgapForestRight$value,
         colgapForestRightUnit = function() private$..colgapForestRightUnit$value,
         digitsEffect = function() private$..digitsEffect$value,
@@ -1467,15 +1521,15 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         subgroupSummary = function() private$..subgroupSummary$value,
         subgroupForestPlot = function() private$..subgroupForestPlot$value,
         subgroupForestMode = function() private$..subgroupForestMode$value,
-        printSubgroupName = function() private$..printSubgroupName$value,
         subgroupForestLayout = function() private$..subgroupForestLayout$value,
         subgroupSortBy = function() private$..subgroupSortBy$value,
         subgroupSortDirection = function() private$..subgroupSortDirection$value,
         subgroupSortVariable = function() private$..subgroupSortVariable$value,
         subgroupForestOverall = function() private$..subgroupForestOverall$value,
+        subgroupForestTestOverall = function() private$..subgroupForestTestOverall$value,
         subgroupForestTestSubgroup = function() private$..subgroupForestTestSubgroup$value,
         subgroupForestTestEffect = function() private$..subgroupForestTestEffect$value,
-        subgroupForestTestOverall = function() private$..subgroupForestTestOverall$value,
+        printSubgroupName = function() private$..printSubgroupName$value,
         subgroupForestPrintI2Ci = function() private$..subgroupForestPrintI2Ci$value,
         subgroupForestPrintTau2Ci = function() private$..subgroupForestPrintTau2Ci$value,
         subgroupForestDetails = function() private$..subgroupForestDetails$value,
@@ -1484,14 +1538,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         subgroupXlimCustom = function() private$..subgroupXlimCustom$value,
         subgroupXlimLower = function() private$..subgroupXlimLower$value,
         subgroupXlimUpper = function() private$..subgroupXlimUpper$value,
-        subgroupAddrowsCustom = function() private$..subgroupAddrowsCustom$value,
+        subgroupCalcwidth = function() private$..subgroupCalcwidth$value,
         subgroupAddrowsBelowOverall = function() private$..subgroupAddrowsBelowOverall$value,
         subgroupColgapLeft = function() private$..subgroupColgapLeft$value,
         subgroupColgapLeftUnit = function() private$..subgroupColgapLeftUnit$value,
         subgroupColgapRight = function() private$..subgroupColgapRight$value,
         subgroupColgapRightUnit = function() private$..subgroupColgapRightUnit$value,
+        subgroupColgapForestLeftCustom = function() private$..subgroupColgapForestLeftCustom$value,
         subgroupColgapForestLeft = function() private$..subgroupColgapForestLeft$value,
         subgroupColgapForestLeftUnit = function() private$..subgroupColgapForestLeftUnit$value,
+        subgroupColgapForestRightCustom = function() private$..subgroupColgapForestRightCustom$value,
         subgroupColgapForestRight = function() private$..subgroupColgapForestRight$value,
         subgroupColgapForestRightUnit = function() private$..subgroupColgapForestRightUnit$value,
         subgroupDigitsEffect = function() private$..subgroupDigitsEffect$value,
@@ -1522,14 +1578,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         leaveOneOutXlimCustom = function() private$..leaveOneOutXlimCustom$value,
         leaveOneOutXlimLower = function() private$..leaveOneOutXlimLower$value,
         leaveOneOutXlimUpper = function() private$..leaveOneOutXlimUpper$value,
-        leaveOneOutAddrowsCustom = function() private$..leaveOneOutAddrowsCustom$value,
+        leaveOneOutCalcwidth = function() private$..leaveOneOutCalcwidth$value,
         leaveOneOutAddrowsBelowOverall = function() private$..leaveOneOutAddrowsBelowOverall$value,
         leaveOneOutColgapLeft = function() private$..leaveOneOutColgapLeft$value,
         leaveOneOutColgapLeftUnit = function() private$..leaveOneOutColgapLeftUnit$value,
         leaveOneOutColgapRight = function() private$..leaveOneOutColgapRight$value,
         leaveOneOutColgapRightUnit = function() private$..leaveOneOutColgapRightUnit$value,
+        leaveOneOutColgapForestLeftCustom = function() private$..leaveOneOutColgapForestLeftCustom$value,
         leaveOneOutColgapForestLeft = function() private$..leaveOneOutColgapForestLeft$value,
         leaveOneOutColgapForestLeftUnit = function() private$..leaveOneOutColgapForestLeftUnit$value,
+        leaveOneOutColgapForestRightCustom = function() private$..leaveOneOutColgapForestRightCustom$value,
         leaveOneOutColgapForestRight = function() private$..leaveOneOutColgapForestRight$value,
         leaveOneOutColgapForestRightUnit = function() private$..leaveOneOutColgapForestRightUnit$value,
         leaveOneOutDigitsEffect = function() private$..leaveOneOutDigitsEffect$value,
@@ -1551,14 +1609,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         cumulativeXlimCustom = function() private$..cumulativeXlimCustom$value,
         cumulativeXlimLower = function() private$..cumulativeXlimLower$value,
         cumulativeXlimUpper = function() private$..cumulativeXlimUpper$value,
-        cumulativeAddrowsCustom = function() private$..cumulativeAddrowsCustom$value,
+        cumulativeCalcwidth = function() private$..cumulativeCalcwidth$value,
         cumulativeAddrowsBelowOverall = function() private$..cumulativeAddrowsBelowOverall$value,
         cumulativeColgapLeft = function() private$..cumulativeColgapLeft$value,
         cumulativeColgapLeftUnit = function() private$..cumulativeColgapLeftUnit$value,
         cumulativeColgapRight = function() private$..cumulativeColgapRight$value,
         cumulativeColgapRightUnit = function() private$..cumulativeColgapRightUnit$value,
+        cumulativeColgapForestLeftCustom = function() private$..cumulativeColgapForestLeftCustom$value,
         cumulativeColgapForestLeft = function() private$..cumulativeColgapForestLeft$value,
         cumulativeColgapForestLeftUnit = function() private$..cumulativeColgapForestLeftUnit$value,
+        cumulativeColgapForestRightCustom = function() private$..cumulativeColgapForestRightCustom$value,
         cumulativeColgapForestRight = function() private$..cumulativeColgapForestRight$value,
         cumulativeColgapForestRightUnit = function() private$..cumulativeColgapForestRightUnit$value,
         cumulativeDigitsEffect = function() private$..cumulativeDigitsEffect$value,
@@ -1621,14 +1681,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..xlimCustom = NA,
         ..xlimLower = NA,
         ..xlimUpper = NA,
-        ..addrowsCustom = NA,
+        ..calcwidth = NA,
         ..addrowsBelowOverall = NA,
         ..colgapLeft = NA,
         ..colgapLeftUnit = NA,
         ..colgapRight = NA,
         ..colgapRightUnit = NA,
+        ..colgapForestLeftCustom = NA,
         ..colgapForestLeft = NA,
         ..colgapForestLeftUnit = NA,
+        ..colgapForestRightCustom = NA,
         ..colgapForestRight = NA,
         ..colgapForestRightUnit = NA,
         ..digitsEffect = NA,
@@ -1642,15 +1704,15 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..subgroupSummary = NA,
         ..subgroupForestPlot = NA,
         ..subgroupForestMode = NA,
-        ..printSubgroupName = NA,
         ..subgroupForestLayout = NA,
         ..subgroupSortBy = NA,
         ..subgroupSortDirection = NA,
         ..subgroupSortVariable = NA,
         ..subgroupForestOverall = NA,
+        ..subgroupForestTestOverall = NA,
         ..subgroupForestTestSubgroup = NA,
         ..subgroupForestTestEffect = NA,
-        ..subgroupForestTestOverall = NA,
+        ..printSubgroupName = NA,
         ..subgroupForestPrintI2Ci = NA,
         ..subgroupForestPrintTau2Ci = NA,
         ..subgroupForestDetails = NA,
@@ -1659,14 +1721,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..subgroupXlimCustom = NA,
         ..subgroupXlimLower = NA,
         ..subgroupXlimUpper = NA,
-        ..subgroupAddrowsCustom = NA,
+        ..subgroupCalcwidth = NA,
         ..subgroupAddrowsBelowOverall = NA,
         ..subgroupColgapLeft = NA,
         ..subgroupColgapLeftUnit = NA,
         ..subgroupColgapRight = NA,
         ..subgroupColgapRightUnit = NA,
+        ..subgroupColgapForestLeftCustom = NA,
         ..subgroupColgapForestLeft = NA,
         ..subgroupColgapForestLeftUnit = NA,
+        ..subgroupColgapForestRightCustom = NA,
         ..subgroupColgapForestRight = NA,
         ..subgroupColgapForestRightUnit = NA,
         ..subgroupDigitsEffect = NA,
@@ -1697,14 +1761,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..leaveOneOutXlimCustom = NA,
         ..leaveOneOutXlimLower = NA,
         ..leaveOneOutXlimUpper = NA,
-        ..leaveOneOutAddrowsCustom = NA,
+        ..leaveOneOutCalcwidth = NA,
         ..leaveOneOutAddrowsBelowOverall = NA,
         ..leaveOneOutColgapLeft = NA,
         ..leaveOneOutColgapLeftUnit = NA,
         ..leaveOneOutColgapRight = NA,
         ..leaveOneOutColgapRightUnit = NA,
+        ..leaveOneOutColgapForestLeftCustom = NA,
         ..leaveOneOutColgapForestLeft = NA,
         ..leaveOneOutColgapForestLeftUnit = NA,
+        ..leaveOneOutColgapForestRightCustom = NA,
         ..leaveOneOutColgapForestRight = NA,
         ..leaveOneOutColgapForestRightUnit = NA,
         ..leaveOneOutDigitsEffect = NA,
@@ -1726,14 +1792,16 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..cumulativeXlimCustom = NA,
         ..cumulativeXlimLower = NA,
         ..cumulativeXlimUpper = NA,
-        ..cumulativeAddrowsCustom = NA,
+        ..cumulativeCalcwidth = NA,
         ..cumulativeAddrowsBelowOverall = NA,
         ..cumulativeColgapLeft = NA,
         ..cumulativeColgapLeftUnit = NA,
         ..cumulativeColgapRight = NA,
         ..cumulativeColgapRightUnit = NA,
+        ..cumulativeColgapForestLeftCustom = NA,
         ..cumulativeColgapForestLeft = NA,
         ..cumulativeColgapForestLeftUnit = NA,
+        ..cumulativeColgapForestRightCustom = NA,
         ..cumulativeColgapForestRight = NA,
         ..cumulativeColgapForestRightUnit = NA,
         ..cumulativeDigitsEffect = NA,
@@ -1862,14 +1930,16 @@ metaCorResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "xlimCustom",
                     "xlimLower",
                     "xlimUpper",
-                    "addrowsCustom",
+                    "calcwidth",
                     "addrowsBelowOverall",
                     "colgapLeft",
                     "colgapLeftUnit",
                     "colgapRight",
                     "colgapRightUnit",
+                    "colgapForestLeftCustom",
                     "colgapForestLeft",
                     "colgapForestLeftUnit",
+                    "colgapForestRightCustom",
                     "colgapForestRight",
                     "colgapForestRightUnit",
                     "digitsEffect",
@@ -1939,15 +2009,15 @@ metaCorResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 renderFun=".subgroupForestPlot",
                                 visible="(subgroupForestPlot && length(subgroupVariables) > 0)",
                                 clearWith=list(
-                                    "printSubgroupName",
                                     "subgroupForestLayout",
                                     "subgroupSortBy",
                                     "subgroupSortDirection",
                                     "subgroupSortVariable",
                                     "subgroupForestOverall",
+                                    "subgroupForestTestOverall",
                                     "subgroupForestTestSubgroup",
                                     "subgroupForestTestEffect",
-                                    "subgroupForestTestOverall",
+                                    "printSubgroupName",
                                     "subgroupForestPrintI2Ci",
                                     "subgroupForestPrintTau2Ci",
                                     "subgroupForestDetails",
@@ -1956,14 +2026,16 @@ metaCorResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                     "subgroupXlimCustom",
                                     "subgroupXlimLower",
                                     "subgroupXlimUpper",
-                                    "subgroupAddrowsCustom",
+                                    "subgroupCalcwidth",
                                     "subgroupAddrowsBelowOverall",
                                     "subgroupColgapLeft",
                                     "subgroupColgapLeftUnit",
                                     "subgroupColgapRight",
                                     "subgroupColgapRightUnit",
+                                    "subgroupColgapForestLeftCustom",
                                     "subgroupColgapForestLeft",
                                     "subgroupColgapForestLeftUnit",
+                                    "subgroupColgapForestRightCustom",
                                     "subgroupColgapForestRight",
                                     "subgroupColgapForestRightUnit",
                                     "subgroupDigitsEffect",
@@ -2091,14 +2163,16 @@ metaCorResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "leaveOneOutXlimCustom",
                     "leaveOneOutXlimLower",
                     "leaveOneOutXlimUpper",
-                    "leaveOneOutAddrowsCustom",
+                    "leaveOneOutCalcwidth",
                     "leaveOneOutAddrowsBelowOverall",
                     "leaveOneOutColgapLeft",
                     "leaveOneOutColgapLeftUnit",
                     "leaveOneOutColgapRight",
                     "leaveOneOutColgapRightUnit",
+                    "leaveOneOutColgapForestLeftCustom",
                     "leaveOneOutColgapForestLeft",
                     "leaveOneOutColgapForestLeftUnit",
+                    "leaveOneOutColgapForestRightCustom",
                     "leaveOneOutColgapForestRight",
                     "leaveOneOutColgapForestRightUnit",
                     "leaveOneOutDigitsEffect",
@@ -2172,14 +2246,16 @@ metaCorResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "cumulativeXlimCustom",
                     "cumulativeXlimLower",
                     "cumulativeXlimUpper",
-                    "cumulativeAddrowsCustom",
+                    "cumulativeCalcwidth",
                     "cumulativeAddrowsBelowOverall",
                     "cumulativeColgapLeft",
                     "cumulativeColgapLeftUnit",
                     "cumulativeColgapRight",
                     "cumulativeColgapRightUnit",
+                    "cumulativeColgapForestLeftCustom",
                     "cumulativeColgapForestLeft",
                     "cumulativeColgapForestLeftUnit",
+                    "cumulativeColgapForestRightCustom",
                     "cumulativeColgapForestRight",
                     "cumulativeColgapForestRightUnit",
                     "cumulativeDigitsEffect",
@@ -2418,14 +2494,16 @@ metaCorBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param xlimCustom .
 #' @param xlimLower .
 #' @param xlimUpper .
-#' @param addrowsCustom .
+#' @param calcwidth .
 #' @param addrowsBelowOverall .
 #' @param colgapLeft .
 #' @param colgapLeftUnit .
 #' @param colgapRight .
 #' @param colgapRightUnit .
+#' @param colgapForestLeftCustom .
 #' @param colgapForestLeft .
 #' @param colgapForestLeftUnit .
+#' @param colgapForestRightCustom .
 #' @param colgapForestRight .
 #' @param colgapForestRightUnit .
 #' @param digitsEffect .
@@ -2439,15 +2517,15 @@ metaCorBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param subgroupSummary .
 #' @param subgroupForestPlot .
 #' @param subgroupForestMode .
-#' @param printSubgroupName .
 #' @param subgroupForestLayout .
 #' @param subgroupSortBy .
 #' @param subgroupSortDirection .
 #' @param subgroupSortVariable .
 #' @param subgroupForestOverall .
+#' @param subgroupForestTestOverall .
 #' @param subgroupForestTestSubgroup .
 #' @param subgroupForestTestEffect .
-#' @param subgroupForestTestOverall .
+#' @param printSubgroupName .
 #' @param subgroupForestPrintI2Ci .
 #' @param subgroupForestPrintTau2Ci .
 #' @param subgroupForestDetails .
@@ -2456,14 +2534,16 @@ metaCorBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param subgroupXlimCustom .
 #' @param subgroupXlimLower .
 #' @param subgroupXlimUpper .
-#' @param subgroupAddrowsCustom .
+#' @param subgroupCalcwidth .
 #' @param subgroupAddrowsBelowOverall .
 #' @param subgroupColgapLeft .
 #' @param subgroupColgapLeftUnit .
 #' @param subgroupColgapRight .
 #' @param subgroupColgapRightUnit .
+#' @param subgroupColgapForestLeftCustom .
 #' @param subgroupColgapForestLeft .
 #' @param subgroupColgapForestLeftUnit .
+#' @param subgroupColgapForestRightCustom .
 #' @param subgroupColgapForestRight .
 #' @param subgroupColgapForestRightUnit .
 #' @param subgroupDigitsEffect .
@@ -2494,14 +2574,16 @@ metaCorBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param leaveOneOutXlimCustom .
 #' @param leaveOneOutXlimLower .
 #' @param leaveOneOutXlimUpper .
-#' @param leaveOneOutAddrowsCustom .
+#' @param leaveOneOutCalcwidth .
 #' @param leaveOneOutAddrowsBelowOverall .
 #' @param leaveOneOutColgapLeft .
 #' @param leaveOneOutColgapLeftUnit .
 #' @param leaveOneOutColgapRight .
 #' @param leaveOneOutColgapRightUnit .
+#' @param leaveOneOutColgapForestLeftCustom .
 #' @param leaveOneOutColgapForestLeft .
 #' @param leaveOneOutColgapForestLeftUnit .
+#' @param leaveOneOutColgapForestRightCustom .
 #' @param leaveOneOutColgapForestRight .
 #' @param leaveOneOutColgapForestRightUnit .
 #' @param leaveOneOutDigitsEffect .
@@ -2523,14 +2605,16 @@ metaCorBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param cumulativeXlimCustom .
 #' @param cumulativeXlimLower .
 #' @param cumulativeXlimUpper .
-#' @param cumulativeAddrowsCustom .
+#' @param cumulativeCalcwidth .
 #' @param cumulativeAddrowsBelowOverall .
 #' @param cumulativeColgapLeft .
 #' @param cumulativeColgapLeftUnit .
 #' @param cumulativeColgapRight .
 #' @param cumulativeColgapRightUnit .
+#' @param cumulativeColgapForestLeftCustom .
 #' @param cumulativeColgapForestLeft .
 #' @param cumulativeColgapForestLeftUnit .
+#' @param cumulativeColgapForestRightCustom .
 #' @param cumulativeColgapForestRight .
 #' @param cumulativeColgapForestRightUnit .
 #' @param cumulativeDigitsEffect .
@@ -2605,7 +2689,7 @@ metaCor <- function(
     sortBy = "none",
     sortDirection = "asc",
     sortVariable,
-    forestTestOverall = FALSE,
+    forestTestOverall = TRUE,
     forestDetails = FALSE,
     forestPrintI2Ci = FALSE,
     forestPrintTau2Ci = FALSE,
@@ -2614,14 +2698,16 @@ metaCor <- function(
     xlimCustom = FALSE,
     xlimLower = -1,
     xlimUpper = 1,
-    addrowsCustom = FALSE,
+    calcwidth = TRUE,
     addrowsBelowOverall = 0,
     colgapLeft = 2,
     colgapLeftUnit = "mm",
     colgapRight = 2,
     colgapRightUnit = "mm",
+    colgapForestLeftCustom = FALSE,
     colgapForestLeft = 2,
     colgapForestLeftUnit = "mm",
+    colgapForestRightCustom = FALSE,
     colgapForestRight = 2,
     colgapForestRightUnit = "mm",
     digitsEffect = "2",
@@ -2635,15 +2721,15 @@ metaCor <- function(
     subgroupSummary = TRUE,
     subgroupForestPlot = TRUE,
     subgroupForestMode = "general",
-    printSubgroupName = TRUE,
     subgroupForestLayout = "meta",
     subgroupSortBy = "none",
     subgroupSortDirection = "asc",
     subgroupSortVariable,
     subgroupForestOverall = TRUE,
+    subgroupForestTestOverall = TRUE,
     subgroupForestTestSubgroup = TRUE,
     subgroupForestTestEffect = FALSE,
-    subgroupForestTestOverall = FALSE,
+    printSubgroupName = TRUE,
     subgroupForestPrintI2Ci = FALSE,
     subgroupForestPrintTau2Ci = FALSE,
     subgroupForestDetails = FALSE,
@@ -2652,14 +2738,16 @@ metaCor <- function(
     subgroupXlimCustom = FALSE,
     subgroupXlimLower = -1,
     subgroupXlimUpper = 1,
-    subgroupAddrowsCustom = FALSE,
+    subgroupCalcwidth = TRUE,
     subgroupAddrowsBelowOverall = 0,
     subgroupColgapLeft = 2,
     subgroupColgapLeftUnit = "mm",
     subgroupColgapRight = 2,
     subgroupColgapRightUnit = "mm",
+    subgroupColgapForestLeftCustom = FALSE,
     subgroupColgapForestLeft = 2,
     subgroupColgapForestLeftUnit = "mm",
+    subgroupColgapForestRightCustom = FALSE,
     subgroupColgapForestRight = 2,
     subgroupColgapForestRightUnit = "mm",
     subgroupDigitsEffect = "2",
@@ -2691,14 +2779,16 @@ metaCor <- function(
     leaveOneOutXlimCustom = FALSE,
     leaveOneOutXlimLower = -1,
     leaveOneOutXlimUpper = 1,
-    leaveOneOutAddrowsCustom = FALSE,
+    leaveOneOutCalcwidth = TRUE,
     leaveOneOutAddrowsBelowOverall = 0,
     leaveOneOutColgapLeft = 2,
     leaveOneOutColgapLeftUnit = "mm",
     leaveOneOutColgapRight = 2,
     leaveOneOutColgapRightUnit = "mm",
+    leaveOneOutColgapForestLeftCustom = FALSE,
     leaveOneOutColgapForestLeft = 2,
     leaveOneOutColgapForestLeftUnit = "mm",
+    leaveOneOutColgapForestRightCustom = FALSE,
     leaveOneOutColgapForestRight = 2,
     leaveOneOutColgapForestRightUnit = "mm",
     leaveOneOutDigitsEffect = "2",
@@ -2720,14 +2810,16 @@ metaCor <- function(
     cumulativeXlimCustom = FALSE,
     cumulativeXlimLower = -1,
     cumulativeXlimUpper = 1,
-    cumulativeAddrowsCustom = FALSE,
+    cumulativeCalcwidth = TRUE,
     cumulativeAddrowsBelowOverall = 0,
     cumulativeColgapLeft = 2,
     cumulativeColgapLeftUnit = "mm",
     cumulativeColgapRight = 2,
     cumulativeColgapRightUnit = "mm",
+    cumulativeColgapForestLeftCustom = FALSE,
     cumulativeColgapForestLeft = 2,
     cumulativeColgapForestLeftUnit = "mm",
+    cumulativeColgapForestRightCustom = FALSE,
     cumulativeColgapForestRight = 2,
     cumulativeColgapForestRightUnit = "mm",
     cumulativeDigitsEffect = "2",
@@ -2821,14 +2913,16 @@ metaCor <- function(
         xlimCustom = xlimCustom,
         xlimLower = xlimLower,
         xlimUpper = xlimUpper,
-        addrowsCustom = addrowsCustom,
+        calcwidth = calcwidth,
         addrowsBelowOverall = addrowsBelowOverall,
         colgapLeft = colgapLeft,
         colgapLeftUnit = colgapLeftUnit,
         colgapRight = colgapRight,
         colgapRightUnit = colgapRightUnit,
+        colgapForestLeftCustom = colgapForestLeftCustom,
         colgapForestLeft = colgapForestLeft,
         colgapForestLeftUnit = colgapForestLeftUnit,
+        colgapForestRightCustom = colgapForestRightCustom,
         colgapForestRight = colgapForestRight,
         colgapForestRightUnit = colgapForestRightUnit,
         digitsEffect = digitsEffect,
@@ -2842,15 +2936,15 @@ metaCor <- function(
         subgroupSummary = subgroupSummary,
         subgroupForestPlot = subgroupForestPlot,
         subgroupForestMode = subgroupForestMode,
-        printSubgroupName = printSubgroupName,
         subgroupForestLayout = subgroupForestLayout,
         subgroupSortBy = subgroupSortBy,
         subgroupSortDirection = subgroupSortDirection,
         subgroupSortVariable = subgroupSortVariable,
         subgroupForestOverall = subgroupForestOverall,
+        subgroupForestTestOverall = subgroupForestTestOverall,
         subgroupForestTestSubgroup = subgroupForestTestSubgroup,
         subgroupForestTestEffect = subgroupForestTestEffect,
-        subgroupForestTestOverall = subgroupForestTestOverall,
+        printSubgroupName = printSubgroupName,
         subgroupForestPrintI2Ci = subgroupForestPrintI2Ci,
         subgroupForestPrintTau2Ci = subgroupForestPrintTau2Ci,
         subgroupForestDetails = subgroupForestDetails,
@@ -2859,14 +2953,16 @@ metaCor <- function(
         subgroupXlimCustom = subgroupXlimCustom,
         subgroupXlimLower = subgroupXlimLower,
         subgroupXlimUpper = subgroupXlimUpper,
-        subgroupAddrowsCustom = subgroupAddrowsCustom,
+        subgroupCalcwidth = subgroupCalcwidth,
         subgroupAddrowsBelowOverall = subgroupAddrowsBelowOverall,
         subgroupColgapLeft = subgroupColgapLeft,
         subgroupColgapLeftUnit = subgroupColgapLeftUnit,
         subgroupColgapRight = subgroupColgapRight,
         subgroupColgapRightUnit = subgroupColgapRightUnit,
+        subgroupColgapForestLeftCustom = subgroupColgapForestLeftCustom,
         subgroupColgapForestLeft = subgroupColgapForestLeft,
         subgroupColgapForestLeftUnit = subgroupColgapForestLeftUnit,
+        subgroupColgapForestRightCustom = subgroupColgapForestRightCustom,
         subgroupColgapForestRight = subgroupColgapForestRight,
         subgroupColgapForestRightUnit = subgroupColgapForestRightUnit,
         subgroupDigitsEffect = subgroupDigitsEffect,
@@ -2897,14 +2993,16 @@ metaCor <- function(
         leaveOneOutXlimCustom = leaveOneOutXlimCustom,
         leaveOneOutXlimLower = leaveOneOutXlimLower,
         leaveOneOutXlimUpper = leaveOneOutXlimUpper,
-        leaveOneOutAddrowsCustom = leaveOneOutAddrowsCustom,
+        leaveOneOutCalcwidth = leaveOneOutCalcwidth,
         leaveOneOutAddrowsBelowOverall = leaveOneOutAddrowsBelowOverall,
         leaveOneOutColgapLeft = leaveOneOutColgapLeft,
         leaveOneOutColgapLeftUnit = leaveOneOutColgapLeftUnit,
         leaveOneOutColgapRight = leaveOneOutColgapRight,
         leaveOneOutColgapRightUnit = leaveOneOutColgapRightUnit,
+        leaveOneOutColgapForestLeftCustom = leaveOneOutColgapForestLeftCustom,
         leaveOneOutColgapForestLeft = leaveOneOutColgapForestLeft,
         leaveOneOutColgapForestLeftUnit = leaveOneOutColgapForestLeftUnit,
+        leaveOneOutColgapForestRightCustom = leaveOneOutColgapForestRightCustom,
         leaveOneOutColgapForestRight = leaveOneOutColgapForestRight,
         leaveOneOutColgapForestRightUnit = leaveOneOutColgapForestRightUnit,
         leaveOneOutDigitsEffect = leaveOneOutDigitsEffect,
@@ -2926,14 +3024,16 @@ metaCor <- function(
         cumulativeXlimCustom = cumulativeXlimCustom,
         cumulativeXlimLower = cumulativeXlimLower,
         cumulativeXlimUpper = cumulativeXlimUpper,
-        cumulativeAddrowsCustom = cumulativeAddrowsCustom,
+        cumulativeCalcwidth = cumulativeCalcwidth,
         cumulativeAddrowsBelowOverall = cumulativeAddrowsBelowOverall,
         cumulativeColgapLeft = cumulativeColgapLeft,
         cumulativeColgapLeftUnit = cumulativeColgapLeftUnit,
         cumulativeColgapRight = cumulativeColgapRight,
         cumulativeColgapRightUnit = cumulativeColgapRightUnit,
+        cumulativeColgapForestLeftCustom = cumulativeColgapForestLeftCustom,
         cumulativeColgapForestLeft = cumulativeColgapForestLeft,
         cumulativeColgapForestLeftUnit = cumulativeColgapForestLeftUnit,
+        cumulativeColgapForestRightCustom = cumulativeColgapForestRightCustom,
         cumulativeColgapForestRight = cumulativeColgapForestRight,
         cumulativeColgapForestRightUnit = cumulativeColgapForestRightUnit,
         cumulativeDigitsEffect = cumulativeDigitsEffect,

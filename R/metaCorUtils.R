@@ -1,6 +1,6 @@
 #' Compute a Correlations Meta-Analysis Model
 #'
-#' Builds the shared argument list via `buildCorArgs()` and calls
+#' Builds the shared argument list via `buildCorModelArgs()` and calls
 #' `meta::metacor()`.
 #'
 #' @param self The jamovi `self` object.
@@ -14,7 +14,7 @@ computeCorModel <- function(self) {
     return(cached)
   }
 
-  args <- buildCorArgs(self)
+  args <- buildCorModelArgs(self)
   if (is.null(args)) {
     return()
   }
@@ -54,10 +54,10 @@ computeCorSubgroupModels <- function(self) {
   # image rendering or save/export), it means its calculation failed during the
   # .run() phase and threw an error. In these later phases, jamovi clears
   # self$data and it becomes NULL. If we attempted to recalculate the missing
-  # model with NULL data via buildCorArgs(), it would crash with a new,
+  # model with NULL data via buildCorModelArgs(), it would crash with a new,
   # confusing error that masks the original .run() failure. To prevent this,
-  # buildCorArgs() checks if data is NULL and safely aborts, ensuring the true
-  # error is shown.
+  # buildCorModelArgs() checks if data is NULL and safely aborts, ensuring the
+  # true error is shown.
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
@@ -75,7 +75,7 @@ computeCorSubgroupModels <- function(self) {
     return(models)
   }
 
-  args <- buildCorArgs(self)
+  args <- buildCorModelArgs(self)
   if (is.null(args)) {
     return(models)
   }
@@ -103,63 +103,6 @@ computeCorSubgroupModels <- function(self) {
 }
 
 
-#' Render a Metacor-Specific Forest Plot
-#'
-#' Delegates to `renderForest()`. Correlation models display one
-#' Correlation / Total group per study and require no two-group header
-#' attachments.
-#'
-#' @param self The jamovi `self` object.
-#' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
-#' @noRd
-renderCorForest <- function(self, sortKey) {
-  model <- self$model
-  options <- self$options
-
-  if (is.null(model)) {
-    return(FALSE)
-  }
-
-  renderForest(
-    model,
-    options,
-    sortKey = sortKey
-  )
-
-  TRUE
-}
-
-
-#' Render a Metacor Subgroup Forest Plot
-#'
-#' Delegates to `renderSubgroupForest()`. Correlation models display one
-#' Correlation / Total group per study and require no two-group header
-#' attachments.
-#'
-#' @param self The jamovi `self` object.
-#' @param key The jamovi array item key (e.g., `image$parent$key`).
-#' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
-#' @noRd
-renderCorSubgroupForest <- function(self, key, sortKey) {
-  model <- self$subgroupModels[[key]]
-  options <- self$options
-
-  if (is.null(model)) {
-    return(FALSE)
-  }
-
-  renderSubgroupForest(
-    model,
-    options,
-    sortKey = sortKey
-  )
-
-  TRUE
-}
-
-
 #' Build Common metacor() Arguments
 #'
 #' Loads data from the analysis object, curates numeric columns, and
@@ -174,7 +117,7 @@ renderCorSubgroupForest <- function(self, key, sortKey) {
 #' @return A named list of arguments for `meta::metacor()`, or `NULL`
 #'   if required columns are missing.
 #' @noRd
-buildCorArgs <- function(self) {
+buildCorModelArgs <- function(self) {
   data <- self$data
   options <- self$options
   required <- c("cor", "n")

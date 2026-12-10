@@ -192,12 +192,14 @@ options:
     options:
       - title: Default
         name: meta
+      - title: meta 8
+        name: meta8
       - title: RevMan 5
         name: RevMan5
-      - title: JAMA
-        name: JAMA
       - title: BMJ
         name: BMJ
+      - title: JAMA
+        name: JAMA
     default: meta
 
   - name: sortBy
@@ -227,7 +229,7 @@ options:
   - name: forestTestOverall
     title: Overall effect test
     type: Bool
-    default: false
+    default: true
 
   - name: forestDetails
     title: Analysis details
@@ -269,13 +271,13 @@ options:
     type: Number
     default: 1
 
-  - name: addrowsCustom
-    title: Custom space above footnotes
+  - name: calcwidth
+    title: Widen left columns to fit footnotes
     type: Bool
-    default: false
+    default: true
 
   - name: addrowsBelowOverall
-    title: ""
+    title: Space above footnotes
     type: Integer
     min: 0
     default: 0
@@ -316,8 +318,13 @@ options:
         name: inch
     default: mm
 
+  - name: colgapForestLeftCustom
+    title: Custom space between left columns and plot
+    type: Bool
+    default: false
+
   - name: colgapForestLeft
-    title: Space between left columns and plot
+    title: ""
     type: Number
     min: 0
     default: 2
@@ -334,8 +341,13 @@ options:
         name: inch
     default: mm
 
+  - name: colgapForestRightCustom
+    title: Custom space between right columns and plot
+    type: Bool
+    default: false
+
   - name: colgapForestRight
-    title: Space between right columns and plot
+    title: ""
     type: Number
     min: 0
     default: 2
@@ -479,25 +491,22 @@ options:
         name: rounding
     default: general
 
-  - name: printSubgroupName
-    title: Subgroup Variable name
-    type: Bool
-    default: true
-
   - name: subgroupForestLayout
     title: Theme
     type: List
     options:
       - title: Default
         name: meta
-      - title: Subgroup
-        name: subgroup
+      - title: meta 8
+        name: meta8
       - title: RevMan 5
         name: RevMan5
-      - title: JAMA
-        name: JAMA
       - title: BMJ
         name: BMJ
+      - title: JAMA
+        name: JAMA
+      - title: Subgroups only
+        name: subgroup
     default: meta
 
   - name: subgroupSortBy
@@ -529,6 +538,11 @@ options:
     type: Bool
     default: true
 
+  - name: subgroupForestTestOverall
+    title: Overall effect test
+    type: Bool
+    default: true
+
   - name: subgroupForestTestSubgroup
     title: Subgroup differences test
     type: Bool
@@ -539,10 +553,10 @@ options:
     type: Bool
     default: false
 
-  - name: subgroupForestTestOverall
-    title: Overall effect test
+  - name: printSubgroupName
+    title: Subgroup variable name
     type: Bool
-    default: false
+    default: true
 
   - name: subgroupForestPrintI2Ci
     title: I² confidence interval
@@ -584,13 +598,13 @@ options:
     type: Number
     default: 1
 
-  - name: subgroupAddrowsCustom
-    title: Custom space above footnotes
+  - name: subgroupCalcwidth
+    title: Widen left columns to fit footnotes
     type: Bool
-    default: false
+    default: true
 
   - name: subgroupAddrowsBelowOverall
-    title: ""
+    title: Space above footnotes
     type: Integer
     min: 0
     default: 0
@@ -631,8 +645,13 @@ options:
         name: inch
     default: mm
 
+  - name: subgroupColgapForestLeftCustom
+    title: Custom space between left columns and plot
+    type: Bool
+    default: false
+
   - name: subgroupColgapForestLeft
-    title: Space between left columns and plot
+    title: ""
     type: Number
     min: 0
     default: 2
@@ -649,8 +668,13 @@ options:
         name: inch
     default: mm
 
+  - name: subgroupColgapForestRightCustom
+    title: Custom space between right columns and plot
+    type: Bool
+    default: false
+
   - name: subgroupColgapForestRight
-    title: Space between right columns and plot
+    title: ""
     type: Number
     min: 0
     default: 2
@@ -839,12 +863,14 @@ options:
     options:
       - title: Default
         name: meta
+      - title: meta 8
+        name: meta8
       - title: RevMan 5
         name: RevMan5
-      - title: JAMA
-        name: JAMA
       - title: BMJ
         name: BMJ
+      - title: JAMA
+        name: JAMA
     default: meta
 
   - name: leaveOneOutSortBy
@@ -901,13 +927,13 @@ options:
     type: Number
     default: 1
 
-  - name: leaveOneOutAddrowsCustom
-    title: Custom space above footnotes
+  - name: leaveOneOutCalcwidth
+    title: Widen left columns to fit footnotes
     type: Bool
-    default: false
+    default: true
 
   - name: leaveOneOutAddrowsBelowOverall
-    title: ""
+    title: Space above footnotes
     type: Integer
     min: 0
     default: 0
@@ -948,8 +974,13 @@ options:
         name: inch
     default: mm
 
+  - name: leaveOneOutColgapForestLeftCustom
+    title: Custom space between left columns and plot
+    type: Bool
+    default: false
+
   - name: leaveOneOutColgapForestLeft
-    title: Space between left columns and plot
+    title: ""
     type: Number
     min: 0
     default: 2
@@ -966,8 +997,13 @@ options:
         name: inch
     default: mm
 
+  - name: leaveOneOutColgapForestRightCustom
+    title: Custom space between right columns and plot
+    type: Bool
+    default: false
+
   - name: leaveOneOutColgapForestRight
-    title: Space between right columns and plot
+    title: ""
     type: Number
     min: 0
     default: 2
@@ -1114,12 +1150,14 @@ options:
     options:
       - title: Default
         name: meta
+      - title: meta 8
+        name: meta8
       - title: RevMan 5
         name: RevMan5
-      - title: JAMA
-        name: JAMA
       - title: BMJ
         name: BMJ
+      - title: JAMA
+        name: JAMA
     default: meta
 
   - name: cumulativeForestDetails
@@ -1152,13 +1190,13 @@ options:
     type: Number
     default: 1
 
-  - name: cumulativeAddrowsCustom
-    title: Custom space above footnotes
+  - name: cumulativeCalcwidth
+    title: Widen left columns to fit footnotes
     type: Bool
-    default: false
+    default: true
 
   - name: cumulativeAddrowsBelowOverall
-    title: ""
+    title: Space above footnotes
     type: Integer
     min: 0
     default: 0
@@ -1199,8 +1237,13 @@ options:
         name: inch
     default: mm
 
+  - name: cumulativeColgapForestLeftCustom
+    title: Custom space between left columns and plot
+    type: Bool
+    default: false
+
   - name: cumulativeColgapForestLeft
-    title: Space between left columns and plot
+    title: ""
     type: Number
     min: 0
     default: 2
@@ -1217,8 +1260,13 @@ options:
         name: inch
     default: mm
 
+  - name: cumulativeColgapForestRightCustom
+    title: Custom space between right columns and plot
+    type: Bool
+    default: false
+
   - name: cumulativeColgapForestRight
-    title: Space between right columns and plot
+    title: ""
     type: Number
     min: 0
     default: 2

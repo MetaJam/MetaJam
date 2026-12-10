@@ -71,14 +71,16 @@ items:
       - xlimCustom
       - xlimLower
       - xlimUpper
-      - addrowsCustom
+      - calcwidth
       - addrowsBelowOverall
       - colgapLeft
       - colgapLeftUnit
       - colgapRight
       - colgapRightUnit
+      - colgapForestLeftCustom
       - colgapForestLeft
       - colgapForestLeftUnit
+      - colgapForestRightCustom
       - colgapForestRight
       - colgapForestRightUnit
       - digitsEffect
@@ -141,15 +143,15 @@ items:
           renderFun: .subgroupForestPlot
           visible: (subgroupForestPlot && length(subgroupVariables) > 0)
           clearWith:
-            - printSubgroupName
             - subgroupForestLayout
             - subgroupSortBy
             - subgroupSortDirection
             - subgroupSortVariable
             - subgroupForestOverall
+            - subgroupForestTestOverall
             - subgroupForestTestSubgroup
             - subgroupForestTestEffect
-            - subgroupForestTestOverall
+            - printSubgroupName
             - subgroupForestPrintI2Ci
             - subgroupForestPrintTau2Ci
             - subgroupForestDetails
@@ -158,14 +160,16 @@ items:
             - subgroupXlimCustom
             - subgroupXlimLower
             - subgroupXlimUpper
-            - subgroupAddrowsCustom
+            - subgroupCalcwidth
             - subgroupAddrowsBelowOverall
             - subgroupColgapLeft
             - subgroupColgapLeftUnit
             - subgroupColgapRight
             - subgroupColgapRightUnit
+            - subgroupColgapForestLeftCustom
             - subgroupColgapForestLeft
             - subgroupColgapForestLeftUnit
+            - subgroupColgapForestRightCustom
             - subgroupColgapForestRight
             - subgroupColgapForestRightUnit
             - subgroupDigitsEffect
@@ -298,14 +302,16 @@ items:
       - leaveOneOutXlimCustom
       - leaveOneOutXlimLower
       - leaveOneOutXlimUpper
-      - leaveOneOutAddrowsCustom
+      - leaveOneOutCalcwidth
       - leaveOneOutAddrowsBelowOverall
       - leaveOneOutColgapLeft
       - leaveOneOutColgapLeftUnit
       - leaveOneOutColgapRight
       - leaveOneOutColgapRightUnit
+      - leaveOneOutColgapForestLeftCustom
       - leaveOneOutColgapForestLeft
       - leaveOneOutColgapForestLeftUnit
+      - leaveOneOutColgapForestRightCustom
       - leaveOneOutColgapForestRight
       - leaveOneOutColgapForestRightUnit
       - leaveOneOutDigitsEffect
@@ -386,14 +392,16 @@ items:
       - cumulativeXlimCustom
       - cumulativeXlimLower
       - cumulativeXlimUpper
-      - cumulativeAddrowsCustom
+      - cumulativeCalcwidth
       - cumulativeAddrowsBelowOverall
       - cumulativeColgapLeft
       - cumulativeColgapLeftUnit
       - cumulativeColgapRight
       - cumulativeColgapRightUnit
+      - cumulativeColgapForestLeftCustom
       - cumulativeColgapForestLeft
       - cumulativeColgapForestLeftUnit
+      - cumulativeColgapForestRightCustom
       - cumulativeColgapForestRight
       - cumulativeColgapForestRightUnit
       - cumulativeDigitsEffect

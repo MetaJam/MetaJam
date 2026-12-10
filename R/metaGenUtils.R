@@ -1,6 +1,7 @@
 #' Compute a Precomputed Effect Sizes Meta-Analysis Model
 #'
-#' Builds the argument list with `buildGenArgs()` and calls `meta::metagen()`.
+#' Builds the argument list with `buildGenModelArgs()` and calls
+#' `meta::metagen()`.
 #'
 #' @param self The jamovi `self` object.
 #' @return A `meta::metagen` object, or `NULL` if required columns are missing.
@@ -12,7 +13,7 @@ computeGenModel <- function(self) {
     return(cached)
   }
 
-  args <- buildGenArgs(self)
+  args <- buildGenModelArgs(self)
   if (is.null(args)) {
     return()
   }
@@ -52,10 +53,10 @@ computeGenSubgroupModels <- function(self) {
   # image rendering or save/export), it means its calculation failed during the
   # .run() phase and threw an error. In these later phases, jamovi clears
   # self$data and it becomes NULL. If we attempted to recalculate the missing
-  # model with NULL data via buildGenArgs(), it would crash with a new,
+  # model with NULL data via buildGenModelArgs(), it would crash with a new,
   # confusing error that masks the original .run() failure. To prevent this,
-  # buildGenArgs() checks if data is NULL and safely aborts, ensuring the true
-  # error is shown.
+  # buildGenModelArgs() checks if data is NULL and safely aborts, ensuring the
+  # true error is shown.
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
@@ -73,7 +74,7 @@ computeGenSubgroupModels <- function(self) {
     return(models)
   }
 
-  args <- buildGenArgs(self)
+  args <- buildGenModelArgs(self)
   if (is.null(args)) {
     return(models)
   }
@@ -101,26 +102,27 @@ computeGenSubgroupModels <- function(self) {
 }
 
 
-#' Render a Metagen-Specific Forest Plot
+#' Build Metagen-Specific Forest Plot Arguments
 #'
 #' Builds custom labels for the analysis-scale effect and standard-error
 #' columns while preserving `meta::forest()`'s native column selection and
-#' ordering for every layout. JAMA is left unchanged because it omits the raw
-#' study TE and seTE columns. The full `leftlabs` vector uses `NA` for labels
-#' which should retain their upstream defaults; `leftcols` is deliberately not
-#' supplied so optional Total, weights, and the effect-with-CI column stay in
-#' their theme-specific positions.
+#' ordering for every layout. `"JAMA"` is left unchanged because it omits the
+#' raw study TE and seTE columns. The full `leftlabs` vector uses `NA` for
+#' labels which should retain their upstream defaults; `leftcols` is
+#' deliberately not supplied so optional Total, weights, and the effect/CI
+#' columns stay in their theme-specific positions.
 #'
 #' @param self The jamovi `self` object.
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the model is unavailable.
 #' @noRd
-renderGenForest <- function(self, sortKey) {
+buildGenForestArgs <- function(self, sortKey) {
   model <- self$model
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
   leftlabs <- buildGenForestLeftLabs(
@@ -129,7 +131,7 @@ renderGenForest <- function(self, sortKey) {
     layout = options$forestLayout
   )
 
-  renderForest(
+  buildForestArgs(
     model,
     options,
     sortKey = sortKey,
@@ -137,30 +139,29 @@ renderGenForest <- function(self, sortKey) {
     digits.TE = as.integer(options$digitsInputEffect),
     digits.se = as.integer(options$digitsSe)
   )
-
-  TRUE
 }
 
 
-#' Render a Metagen Subgroup Forest Plot
+#' Build Metagen Subgroup Forest Plot Arguments
 #'
 #' Applies the metagen-specific analysis-scale effect and standard-error labels
-#' to ordinary subgroup forest layouts, while leaving JAMA and the subgroup-only
-#' layout unchanged because they omit the raw study TE and seTE columns.
+#' to ordinary subgroup forest layouts, while leaving `"JAMA"` and `"subgroup"`
+#' unchanged because they omit the raw study TE and seTE columns.
 #' `leftcols` is not supplied, so `meta::forest()` keeps its default column
 #' selection and ordering.
 #'
 #' @param self The jamovi `self` object.
 #' @param key The jamovi array item key (e.g., `image$parent$key`).
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the subgroup model is unavailable.
 #' @noRd
-renderGenSubgroupForest <- function(self, key, sortKey) {
+buildGenSubgroupForestArgs <- function(self, key, sortKey) {
   model <- self$subgroupModels[[key]]
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
   leftlabs <- buildGenForestLeftLabs(
@@ -170,7 +171,7 @@ renderGenSubgroupForest <- function(self, key, sortKey) {
     overall = options$subgroupForestOverall
   )
 
-  renderSubgroupForest(
+  buildSubgroupForestArgs(
     model,
     options,
     sortKey = sortKey,
@@ -178,8 +179,6 @@ renderGenSubgroupForest <- function(self, key, sortKey) {
     digits.TE = as.integer(options$subgroupDigitsInputEffect),
     digits.se = as.integer(options$subgroupDigitsSe)
   )
-
-  TRUE
 }
 
 
@@ -198,7 +197,7 @@ renderGenSubgroupForest <- function(self, key, sortKey) {
 #' @return A named list of arguments for `meta::metagen()`, or `NULL` if
 #'   required columns or data are unavailable.
 #' @noRd
-buildGenArgs <- function(self) {
+buildGenModelArgs <- function(self) {
   data <- self$data
   options <- self$options
   ciMode <- options$inputMode == "ci"
@@ -298,18 +297,18 @@ buildGenArgs <- function(self) {
 #' preserving `meta::forest()`'s native column selection and ordering. Only the
 #' raw effect-size and standard-error headings are replaced; `NA` placeholders
 #' retain the upstream labels for Study, optional Total, weights, and the
-#' combined effect-with-CI column.
+#' effect/CI columns.
 #'
 #' @param model A `meta::metagen` object.
 #' @param sm Effect measure selected in Jamovi.
 #' @param layout Forest plot layout.
 #' @param overall Whether overall results are displayed. This determines
-#'   whether RevMan 5 includes weight columns.
+#'   whether `"meta"` and `"RevMan5"` include weight columns.
 #' @return A character vector of labels, or `NULL` when the layout does not
 #'   display the raw TE and seTE columns.
 #' @noRd
 buildGenForestLeftLabs <- function(model, sm, layout, overall = TRUE) {
-  if (!layout %in% c("meta", "BMJ", "RevMan5")) {
+  if (!layout %in% c("meta", "meta8", "BMJ", "RevMan5")) {
     return()
   }
 
@@ -339,14 +338,14 @@ buildGenForestLeftLabs <- function(model, sm, layout, overall = TRUE) {
     leftlabs <- c(leftlabs, NA_character_)
   }
 
-  if (layout == "RevMan5") {
-    # RevMan 5 moves weights and the combined effect-with-CI result to the
+  if (layout %in% c("meta", "RevMan5")) {
+    # "meta" and "RevMan5" move weights and the effect/CI columns to the
     # left. leftlabs must match that complete default set exactly or meta will
     # ignore the custom labels, so add NA placeholders without changing the
     # native columns or their order. Subgroup plots omit weight columns when
     # overall results are not displayed.
     #
-    # Source checkpoint: meta/R/forest.R lines 4592-4596. RevMan 5 adds each
+    # Source checkpoint: meta/R/forest.R lines 3721-3733. Both layouts add each
     # weight column only when the corresponding model has non-missing weights.
     if (
       overall &&
@@ -363,8 +362,13 @@ buildGenForestLeftLabs <- function(model, sm, layout, overall = TRUE) {
       leftlabs <- c(leftlabs, NA_character_)
     }
 
-    # RevMan always places the combined effect-with-CI column on the left.
-    leftlabs <- c(leftlabs, NA_character_)
+    # "RevMan5" places the combined effect.ci column on the left; "meta"
+    # places separate effect and ci columns on the left.
+    if (layout == "RevMan5") {
+      leftlabs <- c(leftlabs, NA_character_)
+    } else {
+      leftlabs <- c(leftlabs, NA_character_, NA_character_)
+    }
   }
 
   leftlabs

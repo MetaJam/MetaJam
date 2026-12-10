@@ -73,57 +73,63 @@ populateSubgroupTexts <- function(self) {
 }
 
 
-#' Render a Subgroup Forest Plot
+#' Build Subgroup Forest Plot Arguments
 #'
-#' Generic helper that draws a subgroup `meta::forest()` plot. Maps
-#' subgroup-prefixed Jamovi options to the standard option names that
-#' `renderForest()` expects, then delegates. Subgroup-specific `forest.meta`
+#' Generic helper that builds the argument list for a subgroup forest plot.
+#' Maps subgroup-prefixed Jamovi options to the standard option names that
+#' `buildForestArgs()` expects, then delegates. Subgroup-specific `forest.meta`
 #' arguments are forwarded alongside any analysis-specific `...` arguments.
 #'
-#' Analysis-specific wrappers (e.g. `renderContSubgroupForest`) should
+#' Analysis-specific builders (e.g. `buildContSubgroupForestArgs`) should
 #' call this after injecting any type-specific arguments into `...`
 #' (e.g. `label.e`, `label.c`, `label.e.attach`).
 #'
 #' @param model A `meta` object with subgroup results.
 #' @param options A Jamovi options object with `subgroup*` fields.
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @param ... Extra arguments forwarded to `renderForest()` and then
-#'   `meta::forest()`. Used by analysis-specific wrappers for
-#'   type-specific args.
-#' @return The (invisible) return value of `meta::forest()`.
+#' @param ... Extra arguments forwarded to `buildForestArgs()` for
+#'   `meta::forest()` / `meta::forest_dims()`. Used by analysis-specific
+#'   builders for type-specific args.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if `model` is `NULL`.
 #' @noRd
-renderSubgroupForest <- function(model, options, sortKey, ...) {
-  # Map subgroup-prefixed options → standard option names for renderForest()
+buildSubgroupForestArgs <- function(model, options, sortKey, ...) {
+  if (is.null(model)) {
+    return()
+  }
+
+  # Map subgroup-prefixed options → standard option names for buildForestArgs()
   mapped <- list(
     forestLayout = options$subgroupForestLayout,
-    sortBy = options$subgroupSortBy,
-    labelLeft = options$subgroupLabelLeft,
-    labelRight = options$subgroupLabelRight,
-    colgapLeft = options$subgroupColgapLeft,
-    colgapLeftUnit = options$subgroupColgapLeftUnit,
-    colgapRight = options$subgroupColgapRight,
-    colgapRightUnit = options$subgroupColgapRightUnit,
-    colgapForestLeft = options$subgroupColgapForestLeft,
-    colgapForestLeftUnit = options$subgroupColgapForestLeftUnit,
-    colgapForestRight = options$subgroupColgapForestRight,
-    colgapForestRightUnit = options$subgroupColgapForestRightUnit,
     forestTestOverall = options$subgroupForestTestOverall,
     forestDetails = options$subgroupForestDetails,
     forestPrintI2Ci = options$subgroupForestPrintI2Ci,
     forestPrintTau2Ci = options$subgroupForestPrintTau2Ci,
+    labelLeft = options$subgroupLabelLeft,
+    labelRight = options$subgroupLabelRight,
     xlimCustom = options$subgroupXlimCustom,
     xlimLower = options$subgroupXlimLower,
     xlimUpper = options$subgroupXlimUpper,
-    addrowsCustom = options$subgroupAddrowsCustom,
+    calcwidth = options$subgroupCalcwidth,
     addrowsBelowOverall = options$subgroupAddrowsBelowOverall,
+    colgapLeft = options$subgroupColgapLeft,
+    colgapLeftUnit = options$subgroupColgapLeftUnit,
+    colgapRight = options$subgroupColgapRight,
+    colgapRightUnit = options$subgroupColgapRightUnit,
+    colgapForestLeftCustom = options$subgroupColgapForestLeftCustom,
+    colgapForestLeft = options$subgroupColgapForestLeft,
+    colgapForestLeftUnit = options$subgroupColgapForestLeftUnit,
+    colgapForestRightCustom = options$subgroupColgapForestRightCustom,
+    colgapForestRight = options$subgroupColgapForestRight,
+    colgapForestRightUnit = options$subgroupColgapForestRightUnit,
     digitsEffect = options$subgroupDigitsEffect,
+    digitsPval = options$subgroupDigitsPval,
     digitsWeight = options$subgroupDigitsWeight,
     digitsI2 = options$subgroupDigitsI2,
-    digitsTau2 = options$subgroupDigitsTau2,
-    digitsPval = options$subgroupDigitsPval
+    digitsTau2 = options$subgroupDigitsTau2
   )
 
-  renderForest(
+  buildForestArgs(
     model,
     mapped,
     sortKey = sortKey,

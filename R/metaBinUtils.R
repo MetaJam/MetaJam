@@ -1,6 +1,6 @@
 #' Compute a Binary Outcome Meta-Analysis Model
 #'
-#' Builds the shared argument list via `buildBinArgs()` and calls
+#' Builds the shared argument list via `buildBinModelArgs()` and calls
 #' `meta::metabin()`.
 #'
 #' @param self The jamovi `self` object.
@@ -12,12 +12,12 @@ computeBinModel <- function(self) {
     return(cached)
   }
 
-  args <- buildBinArgs(self)
+  args <- buildBinModelArgs(self)
   if (is.null(args)) {
     return()
   }
 
-  model <- do.call(meta::metabin, args)
+  model <- relabelBinWarnings(do.call(meta::metabin, args))
   model <- stripModel(model)
 
   self$results$text$setState(model)
@@ -49,10 +49,10 @@ computeBinSubgroupModels <- function(self) {
   # image rendering or save/export), it means its calculation failed during the
   # .run() phase and threw an error. In these later phases, jamovi clears
   # self$data and it becomes NULL. If we attempted to recalculate the missing
-  # model with NULL data via buildBinArgs(), it would crash with a new,
+  # model with NULL data via buildBinModelArgs(), it would crash with a new,
   # confusing error that masks the original .run() failure. To prevent this,
-  # buildBinArgs() checks if data is NULL and safely aborts, ensuring the true
-  # error is shown.
+  # buildBinModelArgs() checks if data is NULL and safely aborts, ensuring the
+  # true error is shown.
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
@@ -69,7 +69,7 @@ computeBinSubgroupModels <- function(self) {
     return(models)
   }
 
-  args <- buildBinArgs(self)
+  args <- buildBinModelArgs(self)
   if (is.null(args)) {
     return(models)
   }
@@ -86,7 +86,7 @@ computeBinSubgroupModels <- function(self) {
     args$subgroup <- self$data[[vars[[i]]]]
     args$subgroup.name <- vars[[i]]
 
-    models[[i]] <- do.call(meta::metabin, args)
+    models[[i]] <- relabelBinWarnings(do.call(meta::metabin, args))
     models[[i]] <- stripModel(models[[i]])
 
     cacheElement$setState(models[[i]])
@@ -96,25 +96,26 @@ computeBinSubgroupModels <- function(self) {
 }
 
 
-#' Render a Metabin-Specific Forest Plot
+#' Build Metabin-Specific Forest Plot Arguments
 #'
 #' Adds binary-outcome column label attachments so the group header spans the
-#' Events / Total columns and delegates to `renderForest()`.
+#' Events / Total columns and delegates to `buildForestArgs()`.
 #'
 #' @param self The jamovi `self` object.
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the model is unavailable.
 #' @noRd
-renderBinForest <- function(self, sortKey) {
+buildBinForestArgs <- function(self, sortKey) {
   model <- self$model
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
-  if (options$forestLayout %in% c("meta", "RevMan5")) {
-    renderForest(
+  if (options$forestLayout %in% c("meta", "meta8", "RevMan5")) {
+    buildForestArgs(
       model,
       options,
       sortKey = sortKey,
@@ -126,7 +127,7 @@ renderBinForest <- function(self, sortKey) {
       just.label.c = "center"
     )
   } else {
-    renderForest(
+    buildForestArgs(
       model,
       options,
       sortKey = sortKey,
@@ -134,31 +135,30 @@ renderBinForest <- function(self, sortKey) {
       label.c = options$labelC
     )
   }
-
-  TRUE
 }
 
 
-#' Render a Metabin Subgroup Forest Plot
+#' Build Metabin Subgroup Forest Plot Arguments
 #'
 #' Adds binary-outcome column label attachments and delegates to
-#' `renderSubgroupForest()`.
+#' `buildSubgroupForestArgs()`.
 #'
 #' @param self The jamovi `self` object.
 #' @param key The jamovi array item key (e.g. `image$parent$key`).
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the subgroup model is unavailable.
 #' @noRd
-renderBinSubgroupForest <- function(self, key, sortKey) {
+buildBinSubgroupForestArgs <- function(self, key, sortKey) {
   model <- self$subgroupModels[[key]]
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
-  if (options$subgroupForestLayout %in% c("meta", "RevMan5")) {
-    renderSubgroupForest(
+  if (options$subgroupForestLayout %in% c("meta", "meta8", "RevMan5")) {
+    buildSubgroupForestArgs(
       model,
       options,
       sortKey = sortKey,
@@ -170,7 +170,7 @@ renderBinSubgroupForest <- function(self, key, sortKey) {
       just.label.c = "center"
     )
   } else {
-    renderSubgroupForest(
+    buildSubgroupForestArgs(
       model,
       options,
       sortKey = sortKey,
@@ -178,8 +178,6 @@ renderBinSubgroupForest <- function(self, key, sortKey) {
       label.c = options$subgroupLabelC
     )
   }
-
-  TRUE
 }
 
 
@@ -196,7 +194,7 @@ renderBinSubgroupForest <- function(self, key, sortKey) {
 #' @return A named list of arguments for `meta::metabin()`, or `NULL` if
 #'   required columns are missing.
 #' @noRd
-buildBinArgs <- function(self) {
+buildBinModelArgs <- function(self) {
   data <- self$data
   options <- self$options
   required <- c("eventE", "nE", "eventC", "nC")
@@ -273,6 +271,21 @@ buildBinArgs <- function(self) {
     allstudies <- FALSE
   }
 
+  # Force MH.exact = TRUE when mhCorrection is disabled in the UI (non-MH or
+  # incr == 0) so the stored model aligns with the UI.
+  #
+  # We intentionally keep mhCorrection enabled when model == "random" (just as
+  # method == "MH" itself remains selectable). Under a random-effects-only
+  # model, MH pooling only enters Q and Tau² when methodTau == "DL"
+  # (Q.Cochrane = TRUE), but gating the checkbox on model and methodTau would
+  # make a continuity-correction option flicker on and off whenever the user
+  # changes the heterogeneity estimator—coupling two unrelated controls for a
+  # nuance that warnBinMethodForRandom() already explains.
+  mhExact <- !options$mhCorrection
+  if (options$method != "MH" || incr == 0) {
+    mhExact <- TRUE
+  }
+
   args <- list(
     event.e = data[[options$eventE]],
     n.e = data[[options$nE]],
@@ -283,6 +296,7 @@ buildBinArgs <- function(self) {
     incr = incr,
     method.incr = method.incr,
     allstudies = allstudies,
+    MH.exact = mhExact,
     common = options$model %in% c("both", "common"),
     random = options$model %in% c("both", "random"),
     method.tau = options$methodTau,
@@ -299,6 +313,40 @@ buildBinArgs <- function(self) {
   }
 
   args
+}
+
+
+#' Relabel meta Warnings for the jamovi UI
+#'
+#' Replaces R argument names in warnings from `meta::metabin()` with the
+#' matching MetaJam option label, so the advice can be followed in the UI.
+#' `meta` still decides when to warn; other warnings pass through unchanged.
+#' Derived analyses (`meta::metacum()` and `meta::metainf()`) refit internally
+#' with `warn = FALSE`, so only `computeBinModel()` and
+#' `computeBinSubgroupModels()` need this wrapper.
+#'
+#' @param expr An expression that calls `meta::metabin()`.
+#' @return The value of `expr`.
+#' @noRd
+relabelBinWarnings <- function(expr) {
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      msg <- conditionMessage(w)
+      if (grepl("Consider 'MH.exact = FALSE'", msg, fixed = TRUE)) {
+        warning(
+          sub(
+            "'MH.exact = FALSE'",
+            "enabling \"Continuity correction for Mantel-Haenszel pooling\"",
+            msg,
+            fixed = TRUE
+          ),
+          call. = FALSE
+        )
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
 }
 
 

@@ -1,6 +1,6 @@
 #' Compute a Single Proportions Meta-Analysis Model
 #'
-#' Builds the shared argument list via `buildPropArgs()` and calls
+#' Builds the shared argument list via `buildPropModelArgs()` and calls
 #' `meta::metaprop()`.
 #'
 #' @param self The jamovi `self` object.
@@ -14,7 +14,7 @@ computePropModel <- function(self) {
     return(cached)
   }
 
-  args <- buildPropArgs(self)
+  args <- buildPropModelArgs(self)
   if (is.null(args)) {
     return()
   }
@@ -54,10 +54,10 @@ computePropSubgroupModels <- function(self) {
   # image rendering or save/export), it means its calculation failed during the
   # .run() phase and threw an error. In these later phases, jamovi clears
   # self$data and it becomes NULL. If we attempted to recalculate the missing
-  # model with NULL data via buildPropArgs(), it would crash with a new,
+  # model with NULL data via buildPropModelArgs(), it would crash with a new,
   # confusing error that masks the original .run() failure. To prevent this,
-  # buildPropArgs() checks if data is NULL and safely aborts, ensuring the true
-  # error is shown.
+  # buildPropModelArgs() checks if data is NULL and safely aborts, ensuring the
+  # true error is shown.
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
@@ -75,7 +75,7 @@ computePropSubgroupModels <- function(self) {
     return(models)
   }
 
-  args <- buildPropArgs(self)
+  args <- buildPropModelArgs(self)
   if (is.null(args)) {
     return(models)
   }
@@ -103,61 +103,6 @@ computePropSubgroupModels <- function(self) {
 }
 
 
-#' Render a Metaprop-Specific Forest Plot
-#'
-#' Delegates to `renderForest()`. Single-proportion models display one
-#' Events / Total group per study and require no two-group header attachments.
-#'
-#' @param self The jamovi `self` object.
-#' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
-#' @noRd
-renderPropForest <- function(self, sortKey) {
-  model <- self$model
-  options <- self$options
-
-  if (is.null(model)) {
-    return(FALSE)
-  }
-
-  renderForest(
-    model,
-    options,
-    sortKey = sortKey
-  )
-
-  TRUE
-}
-
-
-#' Render a Metaprop Subgroup Forest Plot
-#'
-#' Delegates to `renderSubgroupForest()`. Single-proportion models display one
-#' Events / Total group per study and require no two-group header attachments.
-#'
-#' @param self The jamovi `self` object.
-#' @param key The jamovi array item key (e.g., `image$parent$key`).
-#' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
-#' @noRd
-renderPropSubgroupForest <- function(self, key, sortKey) {
-  model <- self$subgroupModels[[key]]
-  options <- self$options
-
-  if (is.null(model)) {
-    return(FALSE)
-  }
-
-  renderSubgroupForest(
-    model,
-    options,
-    sortKey = sortKey
-  )
-
-  TRUE
-}
-
-
 #' Build Common metaprop() Arguments
 #'
 #' Loads data from the analysis object, curates numeric columns, and
@@ -172,7 +117,7 @@ renderPropSubgroupForest <- function(self, key, sortKey) {
 #' @return A named list of arguments for `meta::metaprop()`, or `NULL`
 #'   if required columns are missing.
 #' @noRd
-buildPropArgs <- function(self) {
+buildPropModelArgs <- function(self) {
   data <- self$data
   options <- self$options
   required <- c("event", "n")

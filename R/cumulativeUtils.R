@@ -71,12 +71,10 @@ computeCumulativeModel <- function(self) {
     )
   }
 
-  # metacum keeps the source meta object in $x for package bookkeeping, but
-  # MetaJam only uses the cumulative result, so do not cache the source model.
-  result$x <- NULL
-
   # Match stripModel(): calls are not used by MetaJam and can become large if
   # this calculation is ever changed to a call-capturing path such as do.call().
+  # Keep $x (already stripped in self$model) because forest.metacum() reads it
+  # for method/continuity-correction details.
   result$call <- NULL
 
   # Cache for next cycle
@@ -125,21 +123,21 @@ populateCumulativeText <- function(self) {
 }
 
 
-#' Render a Cumulative Forest Plot
+#' Build Cumulative Forest Plot Arguments
 #'
-#' Renders a forest plot for the cumulative meta-analysis.
+#' Builds the argument list for a cumulative meta-analysis forest plot,
+#' suitable for `meta::forest()` and `meta::forest_dims()`.
 #'
 #' @param self The jamovi `self` object.
-#'
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
-#'
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the cumulative model is unavailable.
 #' @noRd
-renderCumulativeForest <- function(self) {
+buildCumulativeForestArgs <- function(self) {
   cumulativeModel <- self$cumulativeModel
   options <- self$options
 
   if (is.null(cumulativeModel)) {
-    return(FALSE)
+    return()
   }
 
   hasReference <-
@@ -149,39 +147,33 @@ renderCumulativeForest <- function(self) {
     ) ||
     !is.na(self$model$null.effect)
 
-  colgap.left <- paste0(
-    options$cumulativeColgapLeft,
-    options$cumulativeColgapLeftUnit
-  )
-  colgap.right <- paste0(
-    options$cumulativeColgapRight,
-    options$cumulativeColgapRightUnit
-  )
-  colgap.forest.left <- paste0(
-    options$cumulativeColgapForestLeft,
-    options$cumulativeColgapForestLeftUnit
-  )
-  colgap.forest.right <- paste0(
-    options$cumulativeColgapForestRight,
-    options$cumulativeColgapForestRightUnit
-  )
-
   args <- list(
     x = cumulativeModel,
+    # General
     layout = options$cumulativeForestLayout,
+    details = options$cumulativeForestDetails,
     label.left = if (hasReference) options$cumulativeLabelLeft else "",
     label.right = if (hasReference) options$cumulativeLabelRight else "",
-    colgap.left = colgap.left,
-    colgap.right = colgap.right,
-    colgap.forest.left = colgap.forest.left,
-    colgap.forest.right = colgap.forest.right,
-    # Follow the compact-width policy documented in renderForest().
-    calcwidth.hetstat = FALSE,
-    calcwidth.tests = FALSE,
-    details = options$cumulativeForestDetails,
     # Use superscript column headers for I2 and Tau2
     label.tau2 = "Tau\u00b2",
     label.I2 = "I\u00b2",
+    # Dimensions
+    calcwidth.hetstat = options$cumulativeCalcwidth,
+    calcwidth.tests = options$cumulativeCalcwidth,
+    calcwidth.details = options$cumulativeCalcwidth,
+    calcwidth.addline = options$cumulativeCalcwidth,
+    # Passed directly with no auto toggle: meta/R/forest.R line 3082 now
+    # defaults NULL to 0.
+    addrows.below.overall = options$cumulativeAddrowsBelowOverall,
+    colgap.left = paste0(
+      options$cumulativeColgapLeft,
+      options$cumulativeColgapLeftUnit
+    ),
+    colgap.right = paste0(
+      options$cumulativeColgapRight,
+      options$cumulativeColgapRightUnit
+    ),
+    # Rounding
     digits = as.integer(options$cumulativeDigitsEffect),
     digits.pval = as.integer(options$cumulativeDigitsPval),
     digits.I2 = as.integer(options$cumulativeDigitsI2),
@@ -193,11 +185,21 @@ renderCumulativeForest <- function(self) {
     args$xlim <- c(options$cumulativeXlimLower, options$cumulativeXlimUpper)
   }
 
-  if (options$cumulativeAddrowsCustom) {
-    args$addrows.below.overall <- options$cumulativeAddrowsBelowOverall
+  # Omit colgap.forest.* when auto so meta's automatic spacing applies
+  # independently per side (see buildForestArgs()).
+  if (options$cumulativeColgapForestLeftCustom) {
+    args$colgap.forest.left <- paste0(
+      options$cumulativeColgapForestLeft,
+      options$cumulativeColgapForestLeftUnit
+    )
   }
 
-  do.call(meta::forest, args)
+  if (options$cumulativeColgapForestRightCustom) {
+    args$colgap.forest.right <- paste0(
+      options$cumulativeColgapForestRight,
+      options$cumulativeColgapForestRightUnit
+    )
+  }
 
-  TRUE
+  args
 }

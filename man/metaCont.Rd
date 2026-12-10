@@ -27,7 +27,7 @@ metaCont(
   sortBy = "none",
   sortDirection = "asc",
   sortVariable,
-  forestTestOverall = FALSE,
+  forestTestOverall = TRUE,
   forestDetails = FALSE,
   forestPrintI2Ci = FALSE,
   forestPrintTau2Ci = FALSE,
@@ -38,14 +38,16 @@ metaCont(
   xlimCustom = FALSE,
   xlimLower = -10,
   xlimUpper = 10,
-  addrowsCustom = FALSE,
+  calcwidth = TRUE,
   addrowsBelowOverall = 0,
   colgapLeft = 2,
   colgapLeftUnit = "mm",
   colgapRight = 2,
   colgapRightUnit = "mm",
+  colgapForestLeftCustom = FALSE,
   colgapForestLeft = 2,
   colgapForestLeftUnit = "mm",
+  colgapForestRightCustom = FALSE,
   colgapForestRight = 2,
   colgapForestRightUnit = "mm",
   digitsEffect = "2",
@@ -61,15 +63,15 @@ metaCont(
   subgroupSummary = TRUE,
   subgroupForestPlot = TRUE,
   subgroupForestMode = "general",
-  printSubgroupName = TRUE,
   subgroupForestLayout = "meta",
   subgroupSortBy = "none",
   subgroupSortDirection = "asc",
   subgroupSortVariable,
   subgroupForestOverall = TRUE,
+  subgroupForestTestOverall = TRUE,
   subgroupForestTestSubgroup = TRUE,
   subgroupForestTestEffect = FALSE,
-  subgroupForestTestOverall = FALSE,
+  printSubgroupName = TRUE,
   subgroupForestPrintI2Ci = FALSE,
   subgroupForestPrintTau2Ci = FALSE,
   subgroupForestDetails = FALSE,
@@ -80,14 +82,16 @@ metaCont(
   subgroupXlimCustom = FALSE,
   subgroupXlimLower = -10,
   subgroupXlimUpper = 10,
-  subgroupAddrowsCustom = FALSE,
+  subgroupCalcwidth = TRUE,
   subgroupAddrowsBelowOverall = 0,
   subgroupColgapLeft = 2,
   subgroupColgapLeftUnit = "mm",
   subgroupColgapRight = 2,
   subgroupColgapRightUnit = "mm",
+  subgroupColgapForestLeftCustom = FALSE,
   subgroupColgapForestLeft = 2,
   subgroupColgapForestLeftUnit = "mm",
+  subgroupColgapForestRightCustom = FALSE,
   subgroupColgapForestRight = 2,
   subgroupColgapForestRightUnit = "mm",
   subgroupDigitsEffect = "2",
@@ -120,14 +124,16 @@ metaCont(
   leaveOneOutXlimCustom = FALSE,
   leaveOneOutXlimLower = -10,
   leaveOneOutXlimUpper = 10,
-  leaveOneOutAddrowsCustom = FALSE,
+  leaveOneOutCalcwidth = TRUE,
   leaveOneOutAddrowsBelowOverall = 0,
   leaveOneOutColgapLeft = 2,
   leaveOneOutColgapLeftUnit = "mm",
   leaveOneOutColgapRight = 2,
   leaveOneOutColgapRightUnit = "mm",
+  leaveOneOutColgapForestLeftCustom = FALSE,
   leaveOneOutColgapForestLeft = 2,
   leaveOneOutColgapForestLeftUnit = "mm",
+  leaveOneOutColgapForestRightCustom = FALSE,
   leaveOneOutColgapForestRight = 2,
   leaveOneOutColgapForestRightUnit = "mm",
   leaveOneOutDigitsEffect = "2",
@@ -149,14 +155,16 @@ metaCont(
   cumulativeXlimCustom = FALSE,
   cumulativeXlimLower = -10,
   cumulativeXlimUpper = 10,
-  cumulativeAddrowsCustom = FALSE,
+  cumulativeCalcwidth = TRUE,
   cumulativeAddrowsBelowOverall = 0,
   cumulativeColgapLeft = 2,
   cumulativeColgapLeftUnit = "mm",
   cumulativeColgapRight = 2,
   cumulativeColgapRightUnit = "mm",
+  cumulativeColgapForestLeftCustom = FALSE,
   cumulativeColgapForestLeft = 2,
   cumulativeColgapForestLeftUnit = "mm",
+  cumulativeColgapForestRightCustom = FALSE,
   cumulativeColgapForestRight = 2,
   cumulativeColgapForestRightUnit = "mm",
   cumulativeDigitsEffect = "2",
@@ -260,7 +268,7 @@ metaCont(
 
 \item{xlimUpper}{.}
 
-\item{addrowsCustom}{.}
+\item{calcwidth}{.}
 
 \item{addrowsBelowOverall}{.}
 
@@ -272,9 +280,13 @@ metaCont(
 
 \item{colgapRightUnit}{.}
 
+\item{colgapForestLeftCustom}{.}
+
 \item{colgapForestLeft}{.}
 
 \item{colgapForestLeftUnit}{.}
+
+\item{colgapForestRightCustom}{.}
 
 \item{colgapForestRight}{.}
 
@@ -306,8 +318,6 @@ metaCont(
 
 \item{subgroupForestMode}{.}
 
-\item{printSubgroupName}{.}
-
 \item{subgroupForestLayout}{.}
 
 \item{subgroupSortBy}{.}
@@ -318,11 +328,13 @@ metaCont(
 
 \item{subgroupForestOverall}{.}
 
+\item{subgroupForestTestOverall}{.}
+
 \item{subgroupForestTestSubgroup}{.}
 
 \item{subgroupForestTestEffect}{.}
 
-\item{subgroupForestTestOverall}{.}
+\item{printSubgroupName}{.}
 
 \item{subgroupForestPrintI2Ci}{.}
 
@@ -344,7 +356,7 @@ metaCont(
 
 \item{subgroupXlimUpper}{.}
 
-\item{subgroupAddrowsCustom}{.}
+\item{subgroupCalcwidth}{.}
 
 \item{subgroupAddrowsBelowOverall}{.}
 
@@ -356,9 +368,13 @@ metaCont(
 
 \item{subgroupColgapRightUnit}{.}
 
+\item{subgroupColgapForestLeftCustom}{.}
+
 \item{subgroupColgapForestLeft}{.}
 
 \item{subgroupColgapForestLeftUnit}{.}
+
+\item{subgroupColgapForestRightCustom}{.}
 
 \item{subgroupColgapForestRight}{.}
 
@@ -424,7 +440,7 @@ metaCont(
 
 \item{leaveOneOutXlimUpper}{.}
 
-\item{leaveOneOutAddrowsCustom}{.}
+\item{leaveOneOutCalcwidth}{.}
 
 \item{leaveOneOutAddrowsBelowOverall}{.}
 
@@ -436,9 +452,13 @@ metaCont(
 
 \item{leaveOneOutColgapRightUnit}{.}
 
+\item{leaveOneOutColgapForestLeftCustom}{.}
+
 \item{leaveOneOutColgapForestLeft}{.}
 
 \item{leaveOneOutColgapForestLeftUnit}{.}
+
+\item{leaveOneOutColgapForestRightCustom}{.}
 
 \item{leaveOneOutColgapForestRight}{.}
 
@@ -482,7 +502,7 @@ metaCont(
 
 \item{cumulativeXlimUpper}{.}
 
-\item{cumulativeAddrowsCustom}{.}
+\item{cumulativeCalcwidth}{.}
 
 \item{cumulativeAddrowsBelowOverall}{.}
 
@@ -494,9 +514,13 @@ metaCont(
 
 \item{cumulativeColgapRightUnit}{.}
 
+\item{cumulativeColgapForestLeftCustom}{.}
+
 \item{cumulativeColgapForestLeft}{.}
 
 \item{cumulativeColgapForestLeftUnit}{.}
+
+\item{cumulativeColgapForestRightCustom}{.}
 
 \item{cumulativeColgapForestRight}{.}
 

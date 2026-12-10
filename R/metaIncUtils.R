@@ -1,6 +1,6 @@
 #' Compute an Incidence Rate Outcome Meta-Analysis Model
 #'
-#' Builds the shared argument list via `buildIncArgs()` and calls
+#' Builds the shared argument list via `buildIncModelArgs()` and calls
 #' `meta::metainc()`.
 #'
 #' @param self The jamovi `self` object.
@@ -13,7 +13,7 @@ computeIncModel <- function(self) {
     return(cached)
   }
 
-  args <- buildIncArgs(self)
+  args <- buildIncModelArgs(self)
   if (is.null(args)) {
     return()
   }
@@ -53,10 +53,10 @@ computeIncSubgroupModels <- function(self) {
   # image rendering or save/export), it means its calculation failed during the
   # .run() phase and threw an error. In these later phases, jamovi clears
   # self$data and it becomes NULL. If we attempted to recalculate the missing
-  # model with NULL data via buildIncArgs(), it would crash with a new,
+  # model with NULL data via buildIncModelArgs(), it would crash with a new,
   # confusing error that masks the original .run() failure. To prevent this,
-  # buildIncArgs() checks if data is NULL and safely aborts, ensuring the true
-  # error is shown.
+  # buildIncModelArgs() checks if data is NULL and safely aborts, ensuring the
+  # true error is shown.
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
@@ -74,7 +74,7 @@ computeIncSubgroupModels <- function(self) {
     return(models)
   }
 
-  args <- buildIncArgs(self)
+  args <- buildIncModelArgs(self)
   if (is.null(args)) {
     return(models)
   }
@@ -102,21 +102,23 @@ computeIncSubgroupModels <- function(self) {
 }
 
 
-#' Render a Metainc-Specific Forest Plot
+#' Build Metainc-Specific Forest Plot Arguments
 #'
 #' Adds metainc-specific column label attachments (so the group header
-#' spans the Events / Person-Time columns) and delegates to `renderForest()`.
+#' spans the Events / Person-Time columns) and delegates to
+#' `buildForestArgs()`.
 #'
 #' @param self The jamovi `self` object.
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the model is unavailable.
 #' @noRd
-renderIncForest <- function(self, sortKey) {
+buildIncForestArgs <- function(self, sortKey) {
   model <- self$model
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
   args <- list(
@@ -135,7 +137,7 @@ renderIncForest <- function(self, sortKey) {
     args$digits.time <- as.integer(options$digitsTime)
   }
 
-  if (options$forestLayout %in% c("meta", "RevMan5")) {
+  if (options$forestLayout %in% c("meta", "meta8", "RevMan5")) {
     args <- c(
       args,
       list(
@@ -147,29 +149,28 @@ renderIncForest <- function(self, sortKey) {
     )
   }
 
-  do.call(renderForest, args)
-
-  TRUE
+  do.call(buildForestArgs, args)
 }
 
 
-#' Render a Metainc Subgroup Forest Plot
+#' Build Metainc Subgroup Forest Plot Arguments
 #'
 #' Adds metainc-specific column label attachments (so the group header
 #' spans the Events / Person-Time columns) and delegates to
-#' `renderSubgroupForest()`.
+#' `buildSubgroupForestArgs()`.
 #'
 #' @param self The jamovi `self` object.
 #' @param key The jamovi array item key (e.g., `image$parent$key`).
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the subgroup model is unavailable.
 #' @noRd
-renderIncSubgroupForest <- function(self, key, sortKey) {
+buildIncSubgroupForestArgs <- function(self, key, sortKey) {
   model <- self$subgroupModels[[key]]
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
   args <- list(
@@ -188,7 +189,7 @@ renderIncSubgroupForest <- function(self, key, sortKey) {
     args$digits.time <- as.integer(options$subgroupDigitsTime)
   }
 
-  if (options$subgroupForestLayout %in% c("meta", "RevMan5")) {
+  if (options$subgroupForestLayout %in% c("meta", "meta8", "RevMan5")) {
     args <- c(
       args,
       list(
@@ -200,9 +201,7 @@ renderIncSubgroupForest <- function(self, key, sortKey) {
     )
   }
 
-  do.call(renderSubgroupForest, args)
-
-  TRUE
+  do.call(buildSubgroupForestArgs, args)
 }
 
 
@@ -220,7 +219,7 @@ renderIncSubgroupForest <- function(self, key, sortKey) {
 #' @return A named list of arguments for `meta::metainc()`, or `NULL` if
 #'   required columns are missing.
 #' @noRd
-buildIncArgs <- function(self) {
+buildIncModelArgs <- function(self) {
   data <- self$data
   options <- self$options
   required <- c("eventE", "timeE", "eventC", "timeC")

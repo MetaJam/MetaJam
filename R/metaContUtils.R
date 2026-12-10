@@ -1,6 +1,6 @@
 #' Compute a Continuous Outcome Meta-Analysis Model
 #'
-#' Builds the shared argument list via `buildContArgs()` and calls
+#' Builds the shared argument list via `buildContModelArgs()` and calls
 #' `meta::metacont()`.
 #'
 #' @param self The jamovi `self` object.
@@ -14,7 +14,7 @@ computeContModel <- function(self) {
     return(cached)
   }
 
-  args <- buildContArgs(self)
+  args <- buildContModelArgs(self)
   if (is.null(args)) {
     return()
   }
@@ -54,10 +54,10 @@ computeContSubgroupModels <- function(self) {
   # image rendering or save/export), it means its calculation failed during the
   # .run() phase and threw an error. In these later phases, jamovi clears
   # self$data and it becomes NULL. If we attempted to recalculate the missing
-  # model with NULL data via buildContArgs(), it would crash with a new,
+  # model with NULL data via buildContModelArgs(), it would crash with a new,
   # confusing error that masks the original .run() failure. To prevent this,
-  # buildContArgs() checks if data is NULL and safely aborts, ensuring the true
-  # error is shown.
+  # buildContModelArgs() checks if data is NULL and safely aborts, ensuring the
+  # true error is shown.
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
@@ -75,7 +75,7 @@ computeContSubgroupModels <- function(self) {
     return(models)
   }
 
-  args <- buildContArgs(self)
+  args <- buildContModelArgs(self)
   if (is.null(args)) {
     return(models)
   }
@@ -103,25 +103,26 @@ computeContSubgroupModels <- function(self) {
 }
 
 
-#' Render a Metacont-Specific Forest Plot
+#' Build Metacont-Specific Forest Plot Arguments
 #'
 #' Adds metacont-specific column label attachments (so the group header
-#' spans the Mean / SD / N columns) and delegates to `renderForest()`.
+#' spans the Mean / SD / N columns) and delegates to `buildForestArgs()`.
 #'
 #' @param self The jamovi `self` object.
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the model is unavailable.
 #' @noRd
-renderContForest <- function(self, sortKey) {
+buildContForestArgs <- function(self, sortKey) {
   model <- self$model
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
-  if (options$forestLayout %in% c("meta", "RevMan5")) {
-    renderForest(
+  if (options$forestLayout %in% c("meta", "meta8", "RevMan5")) {
+    buildForestArgs(
       model,
       options,
       sortKey = sortKey,
@@ -135,7 +136,7 @@ renderContForest <- function(self, sortKey) {
       digits.sd = as.integer(options$digitsSd)
     )
   } else {
-    renderForest(
+    buildForestArgs(
       model,
       options,
       sortKey = sortKey,
@@ -145,32 +146,31 @@ renderContForest <- function(self, sortKey) {
       digits.sd = as.integer(options$digitsSd)
     )
   }
-
-  TRUE
 }
 
 
-#' Render a Metacont Subgroup Forest Plot
+#' Build Metacont Subgroup Forest Plot Arguments
 #'
 #' Adds metacont-specific column label attachments (so the group header
 #' spans the Mean / SD / N columns) and delegates to
-#' `renderSubgroupForest()`.
+#' `buildSubgroupForestArgs()`.
 #'
 #' @param self The jamovi `self` object.
 #' @param key The jamovi array item key (e.g., `image$parent$key`).
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the subgroup model is unavailable.
 #' @noRd
-renderContSubgroupForest <- function(self, key, sortKey) {
+buildContSubgroupForestArgs <- function(self, key, sortKey) {
   model <- self$subgroupModels[[key]]
   options <- self$options
 
   if (is.null(model)) {
-    return(FALSE)
+    return()
   }
 
-  if (options$subgroupForestLayout %in% c("meta", "RevMan5")) {
-    renderSubgroupForest(
+  if (options$subgroupForestLayout %in% c("meta", "meta8", "RevMan5")) {
+    buildSubgroupForestArgs(
       model,
       options,
       sortKey = sortKey,
@@ -184,7 +184,7 @@ renderContSubgroupForest <- function(self, key, sortKey) {
       digits.sd = as.integer(options$subgroupDigitsSd)
     )
   } else {
-    renderSubgroupForest(
+    buildSubgroupForestArgs(
       model,
       options,
       sortKey = sortKey,
@@ -194,8 +194,6 @@ renderContSubgroupForest <- function(self, key, sortKey) {
       digits.sd = as.integer(options$subgroupDigitsSd)
     )
   }
-
-  TRUE
 }
 
 
@@ -203,7 +201,7 @@ renderContSubgroupForest <- function(self, key, sortKey) {
 #'
 #' Loads data from the analysis object, curates numeric columns, and
 #' returns the argument list ready for `meta::metacont()`. Shared by
-#' `computeContModel()` and `computeContSubgroupModel()`.
+#' `computeContModel()` and `computeContSubgroupModels()`.
 #'
 #' Core study data are passed as vectors rather than via `data=` so cached
 #' meta objects do not retain the full Jamovi data frame. Meta-regression
@@ -213,7 +211,7 @@ renderContSubgroupForest <- function(self, key, sortKey) {
 #' @return A named list of arguments for `meta::metacont()`, or `NULL`
 #'   if required columns are missing.
 #' @noRd
-buildContArgs <- function(self) {
+buildContModelArgs <- function(self) {
   data <- self$data
   options <- self$options
   required <- c("meanE", "sdE", "nE", "meanC", "sdC", "nC")

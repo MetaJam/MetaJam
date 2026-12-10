@@ -134,8 +134,9 @@ computeMetaRegModels <- function(self) {
   }
 
   # Only selected moderators are appended to the cached meta object. They are
-  # stored under B64 names so meta::bubble() can parse formula text safely and
-  # so user columns cannot collide with meta's internal dot-prefixed columns.
+  # stored under B64 names so formula construction handles non-syntactic column
+  # names safely and user columns cannot collide with meta's internal
+  # dot-prefixed columns.
   moderators <- c(options$metaRegCovs, options$metaRegFactors)
   b64Map <- buildB64Map(moderators)
 
@@ -254,19 +255,10 @@ populateMetaRegTexts <- function(self) {
 
 #' Render the Bubble Plot via meta::bubble()
 #'
-#' Draws a bubble plot for a meta-regression model using meta's own bubble
-#' function, which handles transformations, reference lines, labels, and
-#' categorical covariates internally.
-#'
-#' Note: In the case of a factor variable with more than two groups, the
-#' function generates multiple plots (one for each group against the reference).
-#' Because the function prints them sequentially, the Jamovi viewport will only
-#' display the last plot. However, if the plot is exported as a PDF, all
-#' generated plots are fully rendered and visible.
-#'
-#' Additionally, for multivariable meta-regression models, it shows only one
-#' plot, which is plotted against the first term (covariate) in the model while
-#' adjusting for the other terms.
+#' Draws a bubble plot for a meta-regression model using `meta::bubble()`.
+#' By default, `meta::bubble()` plots a single chart against the first
+#' non-intercept column of the fitted model matrix (`x$X`), holding any other
+#' model-matrix columns at their means.
 #'
 #' @param self The jamovi `self` object.
 #' @param key The jamovi array item key (e.g., `image$parent$key`).
@@ -287,7 +279,7 @@ renderBubblePlot <- function(self, key) {
     studlab = options$bubbleStudyLabel
   )
 
-  xlab <- bubbleB64Xlab(metaRegModel, b64Map)
+  xlab <- buildBubbleXlab(metaRegModel, b64Map)
   if (!is.null(xlab)) {
     args$xlab <- xlab
   }
@@ -298,48 +290,34 @@ renderBubblePlot <- function(self, key) {
 }
 
 
-#' Build a decoded x-axis label for B64 bubble plots
+#' Build the X-Axis Label for a Bubble Plot
 #'
-#' Mirrors only meta::bubble.metareg's naming branches, not its plotting logic.
-#' Source checkpoints in meta/R/bubble.R:
-#' - lines 244-248 recover the first covariate name from formula text
-#' - lines 277-285 keep factor moderator xlab empty
-#' - lines 299-311 build continuous moderator xlab and multi-covariate xlab
-#' - lines 497-499 draw factor level labels directly on the x-axis
+#' Selects the first non-intercept column of the fitted model matrix
+#' (`metaRegModel$X`), matching `meta::bubble.metareg()`'s default covariate
+#' choice, and decodes B64 variable names back to their original jamovi names.
+#' Omits `meta::bubble()`'s `"Covariate "` prefix so the label matches
+#' `metafor::regplot()` and standard publication axis labels.
+#'
+#' Source checkpoints in `meta/R/bubble.R`:
+#' - lines 362-373 select the first non-intercept column of `colnames(x$X)`
+#' - lines 536-542 build the default `xlab` from that column name
 #'
 #' @param metaRegModel A `metareg` object.
 #' @param b64Map Named character vector from `buildB64Map()`.
-#' @return A decoded x-axis label, or `NULL` to keep bubble's native label.
+#' @return A decoded x-axis label, or `NULL` if the model has no non-intercept
+#'   covariate columns.
 #' @noRd
-bubbleB64Xlab <- function(metaRegModel, b64Map) {
-  charform <- as.character(metaRegModel$.meta$formula)[2]
-  splitform <- strsplit(charform, " ")[[1]]
-  covarName <- splitform[1]
-
-  if (covarName %in% c("1", "-1")) {
-    covarName <- splitform[3]
+buildBubbleXlab <- function(metaRegModel, b64Map) {
+  covarNames <- colnames(metaRegModel$X)
+  if (isTRUE(metaRegModel$int.incl)) {
+    covarNames <- covarNames[-1]
   }
 
-  covar <- metaRegModel$.meta$x$data[[covarName]]
-  if (is.character(covar) || is.factor(covar)) {
+  if (length(covarNames) == 0) {
     return()
   }
 
-  originalName <- decodeB64(covarName, b64Map)
-  covarNames <- names(stats::coef(metaRegModel))
-  covarNames <- covarNames[covarNames != "intrcpt"]
-
-  if (length(covarNames) > 1) {
-    return(paste0(
-      "Covariate ",
-      originalName,
-      " (meta-regression: ",
-      decodeB64(charform, b64Map),
-      ")"
-    ))
-  }
-
-  paste("Covariate", originalName)
+  decodeB64(covarNames[1], b64Map)
 }
 
 

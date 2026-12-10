@@ -24,12 +24,10 @@ computeLeaveOneOutModel <- function(self) {
 
   result <- meta::metainf(self$model, prediction = prediction)
 
-  # metainf keeps the source meta object in $x for package bookkeeping, but
-  # MetaJam only prints/plots the leave-one-out result, so do not cache it.
-  result$x <- NULL
-
   # Match stripModel(): calls are not used by MetaJam and can become large if
   # this calculation is ever changed to a call-capturing path such as do.call().
+  # Keep $x (already stripped in self$model) because forest.metainf() delegates
+  # to forest.metacum(), which reads it for method/continuity-correction info.
   result$call <- NULL
 
   # Cache for next cycle
@@ -78,22 +76,22 @@ populateLeaveOneOutText <- function(self) {
 }
 
 
-#' Render a Leave-One-Out Forest Plot
+#' Build Leave-One-Out Forest Plot Arguments
 #'
-#' Handles grid canvas setup, leave-one-out-specific sort options
-#' (I², τ²), and delegates to `meta::forest()` which dispatches
-#' to `forest.metainf` → `forest.metacum` → `forest.meta`.
+#' Builds the argument list for a leave-one-out meta-analysis forest plot,
+#' suitable for `meta::forest()` and `meta::forest_dims()`.
 #'
 #' @param self The jamovi `self` object.
 #' @param sortKey Precomputed sort key from `prepareForestSortKey()`.
-#' @return TRUE if the plot was successfully rendered, FALSE otherwise.
+#' @return A named list of arguments for `meta::forest()` /
+#'   `meta::forest_dims()`, or `NULL` if the leave-one-out model is unavailable.
 #' @noRd
-renderLeaveOneOutForest <- function(self, sortKey) {
+buildLeaveOneOutForestArgs <- function(self, sortKey) {
   leaveOneOutModel <- self$leaveOneOutModel
   options <- self$options
 
   if (is.null(leaveOneOutModel)) {
-    return(FALSE)
+    return()
   }
 
   hasReference <-
@@ -103,39 +101,33 @@ renderLeaveOneOutForest <- function(self, sortKey) {
     ) ||
     !is.na(self$model$null.effect)
 
-  colgap.left <- paste0(
-    options$leaveOneOutColgapLeft,
-    options$leaveOneOutColgapLeftUnit
-  )
-  colgap.right <- paste0(
-    options$leaveOneOutColgapRight,
-    options$leaveOneOutColgapRightUnit
-  )
-  colgap.forest.left <- paste0(
-    options$leaveOneOutColgapForestLeft,
-    options$leaveOneOutColgapForestLeftUnit
-  )
-  colgap.forest.right <- paste0(
-    options$leaveOneOutColgapForestRight,
-    options$leaveOneOutColgapForestRightUnit
-  )
-
   args <- list(
     x = leaveOneOutModel,
+    # General
     layout = options$leaveOneOutForestLayout,
+    details = options$leaveOneOutForestDetails,
     label.left = if (hasReference) options$leaveOneOutLabelLeft else "",
     label.right = if (hasReference) options$leaveOneOutLabelRight else "",
-    colgap.left = colgap.left,
-    colgap.right = colgap.right,
-    colgap.forest.left = colgap.forest.left,
-    colgap.forest.right = colgap.forest.right,
-    # Follow the compact-width policy documented in renderForest().
-    calcwidth.hetstat = FALSE,
-    calcwidth.tests = FALSE,
-    details = options$leaveOneOutForestDetails,
     # Use superscript column headers for I2 and Tau2 in leave-one-out plots
     label.tau2 = "Tau\u00b2",
     label.I2 = "I\u00b2",
+    # Dimensions
+    calcwidth.hetstat = options$leaveOneOutCalcwidth,
+    calcwidth.tests = options$leaveOneOutCalcwidth,
+    calcwidth.details = options$leaveOneOutCalcwidth,
+    calcwidth.addline = options$leaveOneOutCalcwidth,
+    # Passed directly with no auto toggle: meta/R/forest.R line 3082 now
+    # defaults NULL to 0.
+    addrows.below.overall = options$leaveOneOutAddrowsBelowOverall,
+    colgap.left = paste0(
+      options$leaveOneOutColgapLeft,
+      options$leaveOneOutColgapLeftUnit
+    ),
+    colgap.right = paste0(
+      options$leaveOneOutColgapRight,
+      options$leaveOneOutColgapRightUnit
+    ),
+    # Rounding
     digits = as.integer(options$leaveOneOutDigitsEffect),
     digits.pval = as.integer(options$leaveOneOutDigitsPval),
     digits.I2 = as.integer(options$leaveOneOutDigitsI2),
@@ -151,11 +143,21 @@ renderLeaveOneOutForest <- function(self, sortKey) {
     args$xlim <- c(options$leaveOneOutXlimLower, options$leaveOneOutXlimUpper)
   }
 
-  if (options$leaveOneOutAddrowsCustom) {
-    args$addrows.below.overall <- options$leaveOneOutAddrowsBelowOverall
+  # Omit colgap.forest.* when auto so meta's automatic spacing applies
+  # independently per side (see buildForestArgs()).
+  if (options$leaveOneOutColgapForestLeftCustom) {
+    args$colgap.forest.left <- paste0(
+      options$leaveOneOutColgapForestLeft,
+      options$leaveOneOutColgapForestLeftUnit
+    )
   }
 
-  do.call(meta::forest, args)
+  if (options$leaveOneOutColgapForestRightCustom) {
+    args$colgap.forest.right <- paste0(
+      options$leaveOneOutColgapForestRight,
+      options$leaveOneOutColgapForestRightUnit
+    )
+  }
 
-  TRUE
+  args
 }
