@@ -71,9 +71,12 @@ children:
             name: methodTau
       - type: LayoutBox
         children:
+          # Kept enabled when model == "common" because meta::metareg()
+          # (mixed-effects) and meta::trimfill() (random-effects pooling by
+          # default) inherit method.random.ci from the base meta object,
+          # matching methodTau above.
           - type: ComboBox
             name: methodRandomCi
-            enable: (!model:common)
       - type: CheckBox
         name: prediction
         enable: (!model:common)

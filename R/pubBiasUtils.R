@@ -35,7 +35,23 @@ computeTrimFillModel <- function(self) {
     type = options$trimFillEstimator,
     ma.common = options$trimFillIterationModel == "common",
     common = options$trimFillPoolingModel %in% c("both", "common"),
-    random = options$trimFillPoolingModel %in% c("both", "random")
+    random = options$trimFillPoolingModel %in% c("both", "random"),
+    # meta::trimfill() inherits prediction = x$prediction from the base model
+    # (meta/R/trimfill.R:182). Guard it on trimFillPoolingModel so a
+    # common-effect-only trim-and-fill pooling model never prints a
+    # random-effects prediction interval when the main model has prediction
+    # enabled. Known trade-off: when the main model is common-only,
+    # self$model$prediction is forced FALSE, so trim-and-fill cannot display a
+    # prediction interval even if its own pooling model includes random
+    # effects. We accept this minor limitation rather than (1) forcing
+    # prediction = FALSE unconditionally (which would drop PI output for
+    # random/both users), (2) adding a dedicated trim-and-fill prediction
+    # toggle (overengineering for a rarely reported interval on imputed
+    # studies), or (3) enabling the main Prediction interval option under
+    # model == "common" (which would contradict a common-only main analysis or
+    # leave a main-section toggle visibly doing nothing to the main output).
+    prediction = self$model$prediction &&
+      options$trimFillPoolingModel %in% c("both", "random")
   )
 
   # Cache for next cycle
