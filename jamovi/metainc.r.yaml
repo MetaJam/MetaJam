@@ -221,8 +221,15 @@ items:
           renderFun: .bubblePlot
           visible: (bubblePlot && (length(metaRegCovs) > 0 || length(metaRegFactors) > 0))
           clearWith:
-            - bubbleRegline
             - bubbleStudyLabel
+            - bubbleRegline
+            - bubbleCi
+            - bubblePrediction
+            - bubbleRefline
+            - bubbleGrid
+            - bubbleLegend
+            - bubbleLegendPos
+            - bubbleLegendCex
           refs:
             - MetaJam
             - meta

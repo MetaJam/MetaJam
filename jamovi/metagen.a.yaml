@@ -921,6 +921,52 @@ options:
     type: Bool
     default: true
 
+  - name: bubbleCi
+    title: Confidence interval
+    type: Bool
+    default: true
+
+  - name: bubblePrediction
+    title: Prediction interval
+    type: Bool
+    default: false
+
+  - name: bubbleRefline
+    title: Reference line
+    type: Bool
+    default: true
+
+  - name: bubbleGrid
+    title: Grid lines
+    type: Bool
+    default: false
+
+  - name: bubbleLegend
+    title: Legend
+    type: Bool
+    default: false
+
+  - name: bubbleLegendPos
+    title: Position
+    type: List
+    options:
+      - title: Top right
+        name: topright
+      - title: Top left
+        name: topleft
+      - title: Bottom right
+        name: bottomright
+      - title: Bottom left
+        name: bottomleft
+    default: topright
+
+  - name: bubbleLegendCex
+    title: Size
+    type: Number
+    min: 50
+    max: 200
+    default: 100
+
   - name: leaveOneOut
     title: Leave-one-out analysis
     type: Bool

@@ -258,7 +258,9 @@ populateMetaRegTexts <- function(self) {
 #' Draws a bubble plot for a meta-regression model using `meta::bubble()`.
 #' By default, `meta::bubble()` plots a single chart against the first
 #' non-intercept column of the fitted model matrix (`x$X`), holding any other
-#' model-matrix columns at their means.
+#' model-matrix columns at their means. Visual styling overrides `meta`'s
+#' defaults (bubble sizes, colors, band fills, and line widths) to match
+#' `metafor::regplot()`'s default look for better contrast and line hierarchy.
 #'
 #' @param self The jamovi `self` object.
 #' @param key The jamovi array item key (e.g., `image$parent$key`).
@@ -273,15 +275,90 @@ renderBubblePlot <- function(self, key) {
   }
 
   b64Map <- metaRegModel$.metajam$b64Map
+
   args <- list(
     x = metaRegModel,
     regline = options$bubbleRegline,
-    studlab = options$bubbleStudyLabel
+    # Confidence and prediction bands are pointwise intervals centered on the
+    # fitted regression line, so nest and suppress both when the regression
+    # line is unchecked (matching jamovi's jmvplots scatterplot precedent,
+    # where lineSE is nested under regLine). Guard explicitly in R because
+    # meta::bubble() still draws CI/PI bands when regline = FALSE.
+    ci = options$bubbleRegline && options$bubbleCi,
+    prediction = options$bubbleRegline && options$bubblePrediction,
+    studlab = options$bubbleStudyLabel,
+    # metafor::regplot()'s default when grid = TRUE is .coladj(par("bg", "fg"),
+    # dark = c(0.2, -0.6), light = c(-0.2, 0.6))
+    # (metafor/R/regplot.rma.r:89-90), which evaluates to "#CCCCCC" (20% gray
+    # from white). Against regplot()'s CI fill ("#D9D9D9", 15% gray, matched
+    # below), "#CCCCCC" nearly disappears inside the CI band; we intentionally
+    # darken it to "#B3B3B3" (30% gray) so grid lines stay continuously visible
+    # across white, the PI band ("#F2F2F2"), and the CI band ("#D9D9D9") while
+    # remaining lighter than the "#7F7F7F" reference line and black dotted PI
+    # bounds.
+    grid = if (options$bubbleGrid) {
+      "#B3B3B3"
+    } else {
+      FALSE
+    },
+    # Passing a list to legend requires metafor >= 5.0-1
+    # (metafor/R/regplot.rma.r:734-741). Remove the metafor pin from
+    # DESCRIPTION Remotes once minApp is raised to jamovi 28 (whose 2026-05-11
+    # snapshot already includes metafor 5.0-1).
+    legend = if (options$bubbleLegend) {
+      list(
+        x = options$bubbleLegendPos,
+        cex = options$bubbleLegendCex / 100
+      )
+    } else {
+      FALSE
+    },
+    # Styling overrides to match metafor::regplot()'s defaults via
+    # meta::bubble()'s named formatting lists (?meta-formatting), overriding
+    # only elements that differ from meta 9.1 (min.cex, col$col, col$line, lty,
+    # lwd$ci, and lwd$predict already match). In meta 9.1
+    # (meta/R/meta-aux.R:1535-1542, 1902-1906, 1974-1980), col.ref =
+    # "lightgray" (lwd.ref = 1) has low contrast against fill.ci and nearly
+    # disappears when prediction = TRUE because the semi-transparent fill.ci
+    # and fill.predict stack and darken the CI band; lwd = 1 also leaves the
+    # regression line the same width as CI, PI, and reference lines.
+    #
+    # Source checkpoints in metafor/R/regplot.rma.r (hex colors are .coladj()
+    # evaluated on a white canvas with black foreground — 5%, 15%, 35%, and 50%
+    # gray from white; metafor/R/misc.func.hidden.r:2161-2189):
+    # - line 4:   plim = c(0.5, 3) -> max.cex = 3
+    # - line 58:  bg = .coladj(..., light = -0.35) -> bg = "#A6A6A6"
+    # - line 100: shadecol = .coladj(..., -0.15 / -0.05)
+    #             -> fill$ci = "#D9D9D9", fill$predict = "#F2F2F2"
+    # - line 129: lcol = c(fg, fg, fg, .coladj(..., -0.5))
+    #             -> col$ci = col$predict = "black", col$ref = "#7F7F7F"
+    # - line 149: lwd = c(3, 1, 1, 2) -> lwd$lwd = 3, lwd$ref = 2
+    max.cex = 3,
+    bg = "#A6A6A6",
+    lwd = list(
+      lwd = 3,
+      ref = 2
+    ),
+    col = list(
+      ci = "black",
+      predict = "black",
+      ref = "#7F7F7F"
+    ),
+    fill = list(
+      ci = "#D9D9D9",
+      predict = "#F2F2F2"
+    )
   )
 
   xlab <- buildBubbleXlab(metaRegModel, b64Map)
   if (!is.null(xlab)) {
     args$xlab <- xlab
+  }
+
+  # Omit ref when checked so meta::bubble() inherits ma$null.effect (already
+  # NA_real_ when nullEffectEnabled is off in single-group/correlation models).
+  if (!options$bubbleRefline) {
+    args$ref <- NA_real_
   }
 
   decodeB64Conditions(do.call(meta::bubble, args), b64Map)

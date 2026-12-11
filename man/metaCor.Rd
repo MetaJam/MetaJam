@@ -98,6 +98,13 @@ metaCor(
   bubblePlot = FALSE,
   bubbleStudyLabel = FALSE,
   bubbleRegline = TRUE,
+  bubbleCi = TRUE,
+  bubblePrediction = FALSE,
+  bubbleRefline = TRUE,
+  bubbleGrid = FALSE,
+  bubbleLegend = FALSE,
+  bubbleLegendPos = "topright",
+  bubbleLegendCex = 100,
   leaveOneOut = FALSE,
   leaveOneOutPrediction = FALSE,
   leaveOneOutSummary = TRUE,
@@ -376,6 +383,20 @@ metaCor(
 \item{bubbleStudyLabel}{.}
 
 \item{bubbleRegline}{.}
+
+\item{bubbleCi}{.}
+
+\item{bubblePrediction}{.}
+
+\item{bubbleRefline}{.}
+
+\item{bubbleGrid}{.}
+
+\item{bubbleLegend}{.}
+
+\item{bubbleLegendPos}{.}
+
+\item{bubbleLegendCex}{.}
 
 \item{leaveOneOut}{.}
 

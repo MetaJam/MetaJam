@@ -99,6 +99,13 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             bubblePlot = FALSE,
             bubbleStudyLabel = FALSE,
             bubbleRegline = TRUE,
+            bubbleCi = TRUE,
+            bubblePrediction = FALSE,
+            bubbleRefline = TRUE,
+            bubbleGrid = FALSE,
+            bubbleLegend = FALSE,
+            bubbleLegendPos = "topright",
+            bubbleLegendCex = 100,
             leaveOneOut = FALSE,
             leaveOneOutPrediction = FALSE,
             leaveOneOutSummary = TRUE,
@@ -755,6 +762,41 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "bubbleRegline",
                 bubbleRegline,
                 default=TRUE)
+            private$..bubbleCi <- jmvcore::OptionBool$new(
+                "bubbleCi",
+                bubbleCi,
+                default=TRUE)
+            private$..bubblePrediction <- jmvcore::OptionBool$new(
+                "bubblePrediction",
+                bubblePrediction,
+                default=FALSE)
+            private$..bubbleRefline <- jmvcore::OptionBool$new(
+                "bubbleRefline",
+                bubbleRefline,
+                default=TRUE)
+            private$..bubbleGrid <- jmvcore::OptionBool$new(
+                "bubbleGrid",
+                bubbleGrid,
+                default=FALSE)
+            private$..bubbleLegend <- jmvcore::OptionBool$new(
+                "bubbleLegend",
+                bubbleLegend,
+                default=FALSE)
+            private$..bubbleLegendPos <- jmvcore::OptionList$new(
+                "bubbleLegendPos",
+                bubbleLegendPos,
+                options=list(
+                    "topright",
+                    "topleft",
+                    "bottomright",
+                    "bottomleft"),
+                default="topright")
+            private$..bubbleLegendCex <- jmvcore::OptionNumber$new(
+                "bubbleLegendCex",
+                bubbleLegendCex,
+                min=50,
+                max=200,
+                default=100)
             private$..leaveOneOut <- jmvcore::OptionBool$new(
                 "leaveOneOut",
                 leaveOneOut,
@@ -1379,6 +1421,13 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..bubblePlot)
             self$.addOption(private$..bubbleStudyLabel)
             self$.addOption(private$..bubbleRegline)
+            self$.addOption(private$..bubbleCi)
+            self$.addOption(private$..bubblePrediction)
+            self$.addOption(private$..bubbleRefline)
+            self$.addOption(private$..bubbleGrid)
+            self$.addOption(private$..bubbleLegend)
+            self$.addOption(private$..bubbleLegendPos)
+            self$.addOption(private$..bubbleLegendCex)
             self$.addOption(private$..leaveOneOut)
             self$.addOption(private$..leaveOneOutPrediction)
             self$.addOption(private$..leaveOneOutSummary)
@@ -1563,6 +1612,13 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         bubblePlot = function() private$..bubblePlot$value,
         bubbleStudyLabel = function() private$..bubbleStudyLabel$value,
         bubbleRegline = function() private$..bubbleRegline$value,
+        bubbleCi = function() private$..bubbleCi$value,
+        bubblePrediction = function() private$..bubblePrediction$value,
+        bubbleRefline = function() private$..bubbleRefline$value,
+        bubbleGrid = function() private$..bubbleGrid$value,
+        bubbleLegend = function() private$..bubbleLegend$value,
+        bubbleLegendPos = function() private$..bubbleLegendPos$value,
+        bubbleLegendCex = function() private$..bubbleLegendCex$value,
         leaveOneOut = function() private$..leaveOneOut$value,
         leaveOneOutPrediction = function() private$..leaveOneOutPrediction$value,
         leaveOneOutSummary = function() private$..leaveOneOutSummary$value,
@@ -1746,6 +1802,13 @@ metaCorOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..bubblePlot = NA,
         ..bubbleStudyLabel = NA,
         ..bubbleRegline = NA,
+        ..bubbleCi = NA,
+        ..bubblePrediction = NA,
+        ..bubbleRefline = NA,
+        ..bubbleGrid = NA,
+        ..bubbleLegend = NA,
+        ..bubbleLegendPos = NA,
+        ..bubbleLegendCex = NA,
         ..leaveOneOut = NA,
         ..leaveOneOutPrediction = NA,
         ..leaveOneOutSummary = NA,
@@ -2097,8 +2160,15 @@ metaCorResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 renderFun=".bubblePlot",
                                 visible="(bubblePlot && (length(metaRegCovs) > 0 || length(metaRegFactors) > 0))",
                                 clearWith=list(
+                                    "bubbleStudyLabel",
                                     "bubbleRegline",
-                                    "bubbleStudyLabel"),
+                                    "bubbleCi",
+                                    "bubblePrediction",
+                                    "bubbleRefline",
+                                    "bubbleGrid",
+                                    "bubbleLegend",
+                                    "bubbleLegendPos",
+                                    "bubbleLegendCex"),
                                 refs=list(
                                     "MetaJam",
                                     "meta")))}))$new(options=options)))
@@ -2559,6 +2629,13 @@ metaCorBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param bubblePlot .
 #' @param bubbleStudyLabel .
 #' @param bubbleRegline .
+#' @param bubbleCi .
+#' @param bubblePrediction .
+#' @param bubbleRefline .
+#' @param bubbleGrid .
+#' @param bubbleLegend .
+#' @param bubbleLegendPos .
+#' @param bubbleLegendCex .
 #' @param leaveOneOut .
 #' @param leaveOneOutPrediction .
 #' @param leaveOneOutSummary .
@@ -2764,6 +2841,13 @@ metaCor <- function(
     bubblePlot = FALSE,
     bubbleStudyLabel = FALSE,
     bubbleRegline = TRUE,
+    bubbleCi = TRUE,
+    bubblePrediction = FALSE,
+    bubbleRefline = TRUE,
+    bubbleGrid = FALSE,
+    bubbleLegend = FALSE,
+    bubbleLegendPos = "topright",
+    bubbleLegendCex = 100,
     leaveOneOut = FALSE,
     leaveOneOutPrediction = FALSE,
     leaveOneOutSummary = TRUE,
@@ -2978,6 +3062,13 @@ metaCor <- function(
         bubblePlot = bubblePlot,
         bubbleStudyLabel = bubbleStudyLabel,
         bubbleRegline = bubbleRegline,
+        bubbleCi = bubbleCi,
+        bubblePrediction = bubblePrediction,
+        bubbleRefline = bubbleRefline,
+        bubbleGrid = bubbleGrid,
+        bubbleLegend = bubbleLegend,
+        bubbleLegendPos = bubbleLegendPos,
+        bubbleLegendCex = bubbleLegendCex,
         leaveOneOut = leaveOneOut,
         leaveOneOutPrediction = leaveOneOutPrediction,
         leaveOneOutSummary = leaveOneOutSummary,
