@@ -287,17 +287,14 @@ renderBubblePlot <- function(self, key) {
     ci = options$bubbleRegline && options$bubbleCi,
     prediction = options$bubbleRegline && options$bubblePrediction,
     studlab = options$bubbleStudyLabel,
-    # metafor::regplot()'s default when grid = TRUE is .coladj(par("bg", "fg"),
-    # dark = c(0.2, -0.6), light = c(-0.2, 0.6))
-    # (metafor/R/regplot.rma.r:89-90), which evaluates to "#CCCCCC" (20% gray
-    # from white). Against regplot()'s CI fill ("#D9D9D9", 15% gray, matched
-    # below), "#CCCCCC" nearly disappears inside the CI band; we intentionally
-    # darken it to "#B3B3B3" (30% gray) so grid lines stay continuously visible
-    # across white, the PI band ("#F2F2F2"), and the CI band ("#D9D9D9") while
-    # remaining lighter than the "#7F7F7F" reference line and black dotted PI
-    # bounds.
+    # metafor::regplot() draws its default grid 20% darker than the white
+    # canvas ("#CCCCCC"; metafor/R/regplot.rma.r:89-90), leaving only a 5%
+    # step over the 15% CI fill ("#D9D9D9"). Use "#A6A6A6" (35% gray) to keep
+    # that same 20% step over the CI fill; although it matches the bubble fill,
+    # the grid is thin, dotted, and drawn beneath the black-bordered bubbles
+    # (and stays lighter than the 50% "#7F7F7F" reference line).
     grid = if (options$bubbleGrid) {
-      "#B3B3B3"
+      "#A6A6A6"
     } else {
       FALSE
     },
