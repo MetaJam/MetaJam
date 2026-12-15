@@ -233,11 +233,11 @@ metaPropClass <- R6::R6Class(
             self$trimFillModel,
             self$results$trimFillFunnelPlot
           )
-          bubbleImages <- lapply(
-            seq_along(self$options$metaRegBlocks),
-            function(i) self$results$metaRegModels$get(key = i)$bubblePlot
+          bubblePlots <- lapply(
+            self$results$metaRegModels$items,
+            function(group) group$bubblePlots
           )
-          prepareModelForImages(self$metaRegModels, bubbleImages)
+          prepareModelForImages(self$metaRegModels, bubblePlots)
 
           populateMainText(self)
           populateSubgroupTexts(self)
@@ -272,7 +272,11 @@ metaPropClass <- R6::R6Class(
     },
 
     .bubblePlot = function(image, ...) {
-      renderBubblePlot(self, key = image$parent$key)
+      renderBubblePlot(
+        self,
+        key = image$parent$parent$key,
+        covariate = image$key
+      )
     },
 
     .leaveOneOutForestPlot = function(image, ...) {

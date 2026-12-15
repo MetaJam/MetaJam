@@ -1,9 +1,10 @@
 #' Initialize Meta-Regression Models
 #'
-#' Adds one group per block to the `metaRegModels` Array and sets
-#' dynamic Group titles. When required variables are missing or a
-#' block is empty, a title-only placeholder is set on the text
-#' element (same pattern as `initText()`).
+#' Adds one group per block to the `metaRegModels` Array, sets dynamic
+#' Group titles, and initializes one `bubblePlots` image item per eligible
+#' continuous covariate. When required variables are missing or a block is
+#' empty, a title-only placeholder is set on the text element (same pattern
+#' as `initText()`).
 #'
 #' @param self The jamovi `self` object.
 #' @param requiredVars Character vector of option names that must be
@@ -15,6 +16,7 @@ initMetaRegModels <- function(self, requiredVars) {
   options <- self$options
   blocks <- options$metaRegBlocks
   hasVars <- hasRequiredVars(options, requiredVars)
+  hasBubblePlots <- FALSE
 
   # TODO: We suspect that initializing a large number of items (e.g., 50) via
   # `addItem` might be a performance bottleneck due to R6 cloning overhead and
@@ -28,28 +30,92 @@ initMetaRegModels <- function(self, requiredVars) {
     terms <- blocks[[i]]
 
     # 2. Build and set group title
-    if (length(terms) == 0) {
-      title <- paste0("Meta-Regression - Model ", i)
-    } else {
+    title <- paste0("Meta-Regression (Model ", i, ")")
+    if (length(terms) > 0) {
       termStrings <- vapply(
         terms,
         function(t) jmvcore::stringifyTerm(t, raise = TRUE),
         character(1)
       )
+      formulaPrefix <- if (options$metaRegIntercept) ": ~ " else ": ~ 0 + "
       title <- paste0(
-        "Meta-Regression - Model ",
-        i,
-        ": ~ ",
+        title,
+        formulaPrefix,
         paste(termStrings, collapse = " + ")
       )
     }
 
     group$setTitle(title)
 
-    # 3. Set text placeholder when vars missing or block empty
+    # 3. Initialize one bubble plot per eligible continuous covariate.
+    # `bubblePlots` uses `title: ""` so each plot carries its own
+    # self-contained "Bubble Plot: ..." heading in a flat layout. Unlike
+    # `subgroupModels` and `metaRegModels`, it omits `hideHeadingOnlyChild:
+    # true` because it is redundant here: in jamovi CSS
+    # (client/resultsview/main.css:906-913), `hideHeadingOnlyChild` does two
+    # things when an Array has 0 or 1 items: (1) hides the Array heading
+    # (`display: none`), which `title: ""` already makes unnecessary along with
+    # annotations (client/resultsview/array.ts:119), and (2) removes the extra
+    # 24px indentation on direct `Group` children — useful for Arrays of
+    # `Group`s (`subgroupModels`, `metaRegModels`), but a no-op for an Array of
+    # `Image`s (`bubblePlots`).
+    #
+    # In jamovi, a Group hides itself (including its heading) only when all of
+    # its children are invisible (jmvcore/R/group.R:20-26,
+    # client/resultsview/create.ts:162-177). Because `bubblePlots`'s .r.yaml
+    # `visible` expression checks `metaRegCovs` globally across all blocks, an
+    # empty `bubblePlots` Array in a factor-only or interaction-only block
+    # would still report visible = TRUE. Setting it to FALSE here ensures
+    # `group$visible` becomes FALSE when `metaRegSummary` is unchecked — both
+    # hiding the empty model heading and letting `computeMetaRegModels()` skip
+    # fitting blocks that have no visible output.
+    covariates <- getBubbleCovariates(terms, options$metaRegCovs)
+    if (length(covariates) == 0) {
+      group$bubblePlots$setVisible(FALSE)
+    } else {
+      hasBubblePlots <- TRUE
+    }
+    for (covariate in covariates) {
+      group$bubblePlots$addItem(key = covariate)
+      group$bubblePlots$get(key = covariate)$setTitle(
+        paste0("Bubble Plot: ", covariate)
+      )
+    }
+
+    # 4. Set text placeholder when vars missing or block empty
     if (group$metaRegText$visible && (!hasVars || length(terms) == 0)) {
       group$metaRegText$setContent(asHtml(title = "Model Summary"))
     }
+  }
+
+  # Show a single INFO notice above Meta-Regression when the user enabled
+  # Bubble plot with continuous covariates and non-empty models, yet no block
+  # produced an eligible plot (e.g., all covariates are in interactions or
+  # entered as polynomial terms without a linear main effect). Placed via
+  # `modelsArray$setHeader()` rather than inside individual Groups so it stays
+  # right above Meta-Regression without unhiding empty model Groups or forcing
+  # `computeMetaRegModels()` to fit blocks with no visible output.
+  if (
+    hasVars &&
+      options$bubblePlot &&
+      length(options$metaRegCovs) > 0 &&
+      sum(lengths(blocks)) > 0 &&
+      !hasBubblePlots
+  ) {
+    notice <- jmvcore::Notice$new(
+      options = options,
+      name = "bubblePlotNotice",
+      type = jmvcore::NoticeType$INFO
+    )
+    notice$setContent(
+      paste(
+        "No bubble plots were generated. Bubble plots require a Covariate",
+        "included as a main effect without interactions; Factors, interaction",
+        "terms, and polynomial terms without a linear main effect are not",
+        "plotted."
+      )
+    )
+    modelsArray$setHeader(notice)
   }
 
   invisible(NULL)
@@ -59,13 +125,15 @@ initMetaRegModels <- function(self, requiredVars) {
 #' Compute Meta-Regression Models for All Blocks
 #'
 #' Iterates over `options$metaRegBlocks`, building a formula for each
-#' block and calling `meta::metareg()`. Returns a list of models
-#' (NULL entries for empty blocks). Cross-cycle caching is performed
-#' per-block via the corresponding `metaRegText` results element.
+#' block and calling `meta::metareg()`. Returns a list of models (`NULL`
+#' entries for empty blocks, and for blocks with no visible output that
+#' are not already cached). Cross-cycle caching is performed per-block via
+#' the corresponding `metaRegText` results element.
 #'
 #' @param self The jamovi `self` object.
-#' @return A list of `metareg` objects (NULL entries for empty blocks),
-#'   or `NULL` if the main model is not available.
+#' @return A list of `metareg` objects (`NULL` entries for empty blocks,
+#'   and for blocks with no visible output that are not already cached), or
+#'   `NULL` if the main model is not available.
 #' @noRd
 computeMetaRegModels <- function(self) {
   blocks <- self$options$metaRegBlocks
@@ -97,12 +165,23 @@ computeMetaRegModels <- function(self) {
       next
     }
 
-    cacheElement <- modelsArray$get(key = i)$metaRegText
+    group <- modelsArray$get(key = i)
 
     # Cross-cycle cache (restored via clearWith)
-    cached <- cacheElement$state
+    cached <- group$metaRegText$state
     if (!is.null(cached)) {
       models[[i]] <- cached
+      next
+    }
+
+    # Skip blocks with no visible output (e.g., Summary is off and this block
+    # has no eligible bubble plots, such as a factor-only or interaction-only
+    # model). In jamovi, `group$visible` is FALSE only when every child inside
+    # the block (`metaRegText` and `bubblePlots`) is invisible — relying on
+    # `initMetaRegModels()` setting empty `bubblePlots` arrays to FALSE. If the
+    # user later enables Summary, the skipped block has no cached state and is
+    # fitted on demand.
+    if (!group$visible) {
       next
     }
 
@@ -151,6 +230,7 @@ computeMetaRegModels <- function(self) {
 
   for (i in missing) {
     terms <- blocks[[i]]
+    validateFactorPolynomials(terms, options$metaRegFactors)
     cacheElement <- modelsArray$get(key = i)$metaRegText
 
     termsB64 <- lapply(terms, jmvcore::toB64)
@@ -253,20 +333,28 @@ populateMetaRegTexts <- function(self) {
 }
 
 
-#' Render the Bubble Plot via meta::bubble()
+#' Render a Bubble Plot via meta::bubble()
 #'
-#' Draws a bubble plot for a meta-regression model using `meta::bubble()`.
-#' By default, `meta::bubble()` plots a single chart against the first
-#' non-intercept column of the fitted model matrix (`x$X`), holding any other
-#' model-matrix columns at their means. Visual styling overrides `meta`'s
-#' defaults (bubble sizes, colors, band fills, and line widths) to match
-#' `metafor::regplot()`'s default look for better contrast and line hierarchy.
+#' Draws a bubble plot for a single eligible continuous covariate in a
+#' meta-regression model using `meta::bubble()` (which delegates to
+#' `metafor::regplot()`). Other moderators in multivariable models are held at
+#' their model-matrix column means (`colMeans(X)`). When the block also
+#' includes polynomial powers of the covariate (e.g., `I(x^2)`), predictions
+#' are computed via `predict()` so all powers of the covariate vary together
+#' across the x-axis instead of holding higher-order columns at their means.
+#'
+#' Visual styling overrides `meta`'s defaults (bubble sizes, colors, band
+#' fills, and line widths) to match `metafor::regplot()`'s default look for
+#' better contrast and line hierarchy.
 #'
 #' @param self The jamovi `self` object.
-#' @param key The jamovi array item key (e.g., `image$parent$key`).
+#' @param key The model block key in `metaRegModels` (e.g.,
+#'   `image$parent$parent$key`).
+#' @param covariate The original jamovi variable name of the covariate to plot
+#'   (e.g., `image$key`).
 #' @return TRUE if the plot was successfully rendered, FALSE otherwise.
 #' @noRd
-renderBubblePlot <- function(self, key) {
+renderBubblePlot <- function(self, key, covariate) {
   metaRegModel <- self$metaRegModels[[key]]
   options <- self$options
 
@@ -274,10 +362,19 @@ renderBubblePlot <- function(self, key) {
     return(FALSE)
   }
 
+  # Guard against covariates dropped by metafor during fitting due to
+  # collinearity/redundancy; metafor already emits a warning in that case.
+  varB64 <- jmvcore::toB64(covariate)
+  if (!(varB64 %in% colnames(metaRegModel$X))) {
+    return(FALSE)
+  }
+
   b64Map <- metaRegModel$.metajam$b64Map
 
   args <- list(
     x = metaRegModel,
+    covariate = varB64,
+    xlab = covariate,
     regline = options$bubbleRegline,
     # Confidence and prediction bands are pointwise intervals centered on the
     # fitted regression line, so nest and suppress both when the regression
@@ -347,9 +444,21 @@ renderBubblePlot <- function(self, key) {
     )
   )
 
-  xlab <- buildBubbleXlab(metaRegModel, b64Map)
-  if (!is.null(xlab)) {
-    args$xlab <- xlab
+  # In metafor::regplot(), `pred` either toggles the line (TRUE/FALSE) or
+  # supplies custom predictions (a `predict.rma` object). In meta::bubble(),
+  # `pred` defaults to `regline` (meta/R/bubble.R:230). Passing custom
+  # predictions always draws the line (regplot.rma.r:111-119), so only compute
+  # and set `args$pred` when `bubbleRegline` is checked.
+  if (options$bubbleRegline) {
+    polyPred <- buildBubblePolynomialPred(
+      metaRegModel = metaRegModel,
+      terms = options$metaRegBlocks[[key]],
+      covariate = covariate
+    )
+    if (!is.null(polyPred)) {
+      args$pred <- polyPred$pred
+      args$xvals <- polyPred$xvals
+    }
   }
 
   # Omit ref when checked so meta::bubble() inherits ma$null.effect (already
@@ -364,34 +473,130 @@ renderBubblePlot <- function(self, key) {
 }
 
 
-#' Build the X-Axis Label for a Bubble Plot
+#' Determine Eligible Continuous Covariates for Bubble Plots
 #'
-#' Selects the first non-intercept column of the fitted model matrix
-#' (`metaRegModel$X`), matching `meta::bubble.metareg()`'s default covariate
-#' choice, and decodes B64 variable names back to their original jamovi names.
-#' Omits `meta::bubble()`'s `"Covariate "` prefix so the label matches
-#' `metafor::regplot()` and standard publication axis labels.
+#' Selects the predictors in a model block that can be plotted reliably through
+#' `meta::bubble()` / `metafor::regplot()`'s documented public API (`covariate`,
+#' `pred`, `xvals`) without hidden layers or custom graphics:
+#' - Factors are excluded because `regplot()` cannot display discrete
+#'   categories as separate, unconnected estimates through its public API:
+#'   - For 3+ level factors, `regplot()` natively plots one 0/1 indicator
+#'     column at a time. This lumps all other categories together at `x = 0`
+#'     and holds the remaining indicator columns at their sample means,
+#'     producing combinations that do not represent actual categories.
+#'     `metafor`'s polynomial workaround (`metafor/man/regplot.Rd:205-230`)
+#'     recovers the category estimates, but connects unordered categories with
+#'     straight segments and a continuous shaded band whose appearance changes
+#'     arbitrarily with category order.
+#'   - For 2-level factors with an intercept, endpoints at 0 and 1 are valid,
+#'     yet `regplot()` still connects them across meaningless in-between
+#'     values. Without an intercept, R gives the first factor one indicator
+#'     column per level. If that factor has only two levels, it still encounters
+#'     the same prediction problem as factors with 3+ levels.
+#' - Covariates participating in interaction terms are excluded because holding
+#'   an interaction column fixed at its mean draws a misleading slope, and
+#'   multi-line interaction plots require custom rendering outside `regplot()`.
+#' - Standalone higher-order terms without their linear main effect (e.g.,
+#'   `I(x^2)` without `x`) are excluded because `x` is absent from the fitted
+#'   model matrix.
 #'
-#' Source checkpoints in `meta/R/bubble.R`:
-#' - lines 362-373 select the first non-intercept column of `colnames(x$X)`
-#' - lines 536-542 build the default `xlab` from that column name
+#' @param terms A model block's list of term character vectors from
+#'   `metaRegBlocks`.
+#' @param covariates Character vector of continuous covariates
+#'   (`options$metaRegCovs`).
+#' @return Character vector of eligible covariate names in block term order.
+#' @noRd
+getBubbleCovariates <- function(terms, covariates) {
+  if (length(terms) == 0 || length(covariates) == 0) {
+    return(character())
+  }
+
+  mainVars <- as.character(terms[lengths(terms) == 1])
+
+  isInteraction <- vapply(
+    terms,
+    function(term) length(unique(term)) > 1,
+    logical(1)
+  )
+  interactionVars <- unlist(terms[isInteraction], use.names = FALSE)
+
+  setdiff(intersect(mainVars, covariates), interactionVars)
+}
+
+
+#' Build Polynomial Predictions for a Bubble Plot
+#'
+#' When a model block contains higher-order polynomial terms of `covariate`
+#' (e.g., `I(x^2)`, `I(x^3)`), evaluates `predict()` along a smooth x-grid so
+#' all powers of `covariate` vary together while all other model-matrix columns
+#' remain at their sample means.
 #'
 #' @param metaRegModel A `metareg` object.
-#' @param b64Map Named character vector from `buildB64Map()`.
-#' @return A decoded x-axis label, or `NULL` if the model has no non-intercept
-#'   covariate columns.
+#' @param terms A model block's list of term character vectors from
+#'   `metaRegBlocks`.
+#' @param covariate The original jamovi variable name of the covariate.
+#' @return A list with `pred` (a `list.rma` prediction object) and `xvals`, or
+#'   `NULL` when `covariate` has no polynomial columns in `metaRegModel$X`.
 #' @noRd
-buildBubbleXlab <- function(metaRegModel, b64Map) {
-  covarNames <- colnames(metaRegModel$X)
+buildBubblePolynomialPred <- function(metaRegModel, terms, covariate) {
+  # 1. Find higher-order polynomial terms of `covariate` (e.g., I(x^2), I(x^3))
+  #    in `terms`, skipping any dropped by metafor for redundancy.
+  isPolyTerm <- vapply(
+    terms,
+    function(term) length(term) >= 2 && all(term == covariate),
+    logical(1)
+  )
+  if (!any(isPolyTerm)) {
+    return(NULL)
+  }
+
+  varB64 <- jmvcore::toB64(covariate)
+  powers <- lengths(terms[isPolyTerm])
+  names(powers) <- vapply(
+    powers,
+    function(k) jmvcore::composeTerm(rep(varB64, k)),
+    character(1)
+  )
+
+  modelMatrix <- metaRegModel$X
+  powers <- powers[names(powers) %in% colnames(modelMatrix)]
+  if (length(powers) == 0) {
+    return(NULL)
+  }
+
+  # 2. Build a smooth x-grid across the covariate's observed range, matching
+  #    metafor::regplot()'s 1000-point grid and 4% padding
+  #    (regplot.rma.r:402-406) so curves align wall-to-wall with linear plots.
+  xi <- modelMatrix[, varB64]
+  pad <- 0.04 * (max(xi) - min(xi))
+  xs <- seq(min(xi) - pad, max(xi) + pad, length.out = 1000)
+
+  # 3. Build the prediction matrix: start by holding every model column at
+  #    its sample mean (matching regplot.rma.r:414), then replace `covariate`
+  #    and all of its polynomial powers so they vary together across `xs`.
+  newMods <- matrix(
+    colMeans(modelMatrix),
+    nrow = length(xs),
+    ncol = ncol(modelMatrix),
+    byrow = TRUE,
+    dimnames = list(NULL, colnames(modelMatrix))
+  )
+  powers <- c(stats::setNames(1, varB64), powers)
+  for (colName in names(powers)) {
+    newMods[, colName] <- xs^powers[[colName]]
+  }
+
+  # Drop the intercept column when `int.incl` is TRUE; predict.rma() expects
+  # moderator columns only when named and adds the intercept itself
+  # (predict.rma.r:215-222, 260-263; regplot.rma.r:417-418).
   if (isTRUE(metaRegModel$int.incl)) {
-    covarNames <- covarNames[-1]
+    newMods <- newMods[, -1, drop = FALSE]
   }
 
-  if (length(covarNames) == 0) {
-    return()
-  }
-
-  decodeB64(covarNames[1], b64Map)
+  # 4. Predict fitted values and intervals along `xs` (inherits the model's
+  #    confidence level, already set by `meta::metareg()`).
+  pred <- stats::predict(metaRegModel, newmods = newMods)
+  list(pred = pred, xvals = xs)
 }
 
 
@@ -414,4 +619,42 @@ buildBubbleXlab <- function(metaRegModel, b64Map) {
 #' @noRd
 getMetaRegScaleLabel <- function(metaRegModel) {
   meta:::xlab_meta(metaRegModel$.meta$x$sm, backtransf = FALSE)
+}
+
+
+#' Validate That Polynomial Terms Are Not Applied to Factors
+#'
+#' Jamovi's Model Builder (`higherOrders: true`) shares a single predictor
+#' Supplier for Covariates and Factors, allowing users to create polynomial
+#' terms on a Factor (e.g., `I(factor^2)` or `I(factor^2):cov`). R cannot raise
+#' a factor to a power (`'^' not meaningful for factors`), which turns the
+#' column into `NA`s and causes `meta::metareg()` to fail with a cryptic error.
+#' Reject such terms up front with a clear user-facing message.
+#'
+#' @param terms A model block's list of term character vectors from
+#'   `metaRegBlocks`.
+#' @param factors Character vector of categorical factor names
+#'   (`options$metaRegFactors`).
+#' @return `NULL` invisibly, or stops via `jmvcore::reject()`.
+#' @noRd
+validateFactorPolynomials <- function(terms, factors) {
+  if (length(factors) == 0) {
+    return(invisible(NULL))
+  }
+
+  for (term in terms) {
+    factorPolys <- intersect(term[duplicated(term)], factors)
+    if (length(factorPolys) > 0) {
+      jmvcore::reject(
+        paste(
+          "Polynomial terms cannot be applied to Factors.",
+          'Please remove the polynomial term for "{}".'
+        ),
+        code = NULL,
+        factorPolys[1]
+      )
+    }
+  }
+
+  invisible(NULL)
 }

@@ -2286,7 +2286,7 @@ metaContResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     inherit = jmvcore::Group,
                     active = list(
                         metaRegText = function() private$.items[["metaRegText"]],
-                        bubblePlot = function() private$.items[["bubblePlot"]]),
+                        bubblePlots = function() private$.items[["bubblePlots"]]),
                     private = list(),
                     public=list(
                         initialize=function(options) {
@@ -2302,15 +2302,11 @@ metaContResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 refs=list(
                                     "MetaJam",
                                     "meta")))
-                            self$add(jmvcore::Image$new(
+                            self$add(jmvcore::Array$new(
                                 options=options,
-                                name="bubblePlot",
-                                title="Bubble Plot",
-                                mode="vector",
-                                width=700,
-                                height=500,
-                                renderFun=".bubblePlot",
-                                visible="(bubblePlot && (length(metaRegCovs) > 0 || length(metaRegFactors) > 0))",
+                                name="bubblePlots",
+                                title="",
+                                visible="(bubblePlot && length(metaRegCovs) > 0)",
                                 clearWith=list(
                                     "bubbleStudyLabel",
                                     "bubbleRegline",
@@ -2321,9 +2317,17 @@ metaContResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                     "bubbleLegend",
                                     "bubbleLegendPos",
                                     "bubbleLegendCex"),
-                                refs=list(
-                                    "MetaJam",
-                                    "meta")))}))$new(options=options)))
+                                template=jmvcore::Image$new(
+                                    options=options,
+                                    title="",
+                                    mode="vector",
+                                    width=700,
+                                    height=500,
+                                    renderFun=".bubblePlot",
+                                    clearWith=list(),
+                                    refs=list(
+                                        "MetaJam",
+                                        "meta"))))}))$new(options=options)))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="leaveOneOutText",

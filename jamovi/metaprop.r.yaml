@@ -214,14 +214,10 @@ items:
             - MetaJam
             - meta
 
-        - name: bubblePlot
-          title: Bubble Plot
-          type: Image
-          mode: vector
-          width: 700
-          height: 500
-          renderFun: .bubblePlot
-          visible: (bubblePlot && (length(metaRegCovs) > 0 || length(metaRegFactors) > 0))
+        - name: bubblePlots
+          title: ""
+          type: Array
+          visible: (bubblePlot && length(metaRegCovs) > 0)
           clearWith:
             - bubbleStudyLabel
             - bubbleRegline
@@ -232,9 +228,17 @@ items:
             - bubbleLegend
             - bubbleLegendPos
             - bubbleLegendCex
-          refs:
-            - MetaJam
-            - meta
+          template:
+            title: ""
+            type: Image
+            mode: vector
+            width: 700
+            height: 500
+            renderFun: .bubblePlot
+            clearWith: []
+            refs:
+              - MetaJam
+              - meta
 
   - name: leaveOneOutText
     type: Html

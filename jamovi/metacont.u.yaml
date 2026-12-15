@@ -764,62 +764,53 @@ children:
       - type: CheckBox
         name: bubblePlot
         enable: >
-          ({return (ui['metaRegCovs'].value() || []).length > 0 ||
-          (ui['metaRegFactors'].value() || []).length > 0;})
+          ({return (ui['metaRegCovs'].value() || []).length > 0;})
         children:
           - type: CheckBox
             name: bubbleStudyLabel
             enable: >
               ({return ui['bubblePlot'].value() &&
-              ((ui['metaRegCovs'].value() || []).length > 0 ||
-              (ui['metaRegFactors'].value() || []).length > 0);})
+              (ui['metaRegCovs'].value() || []).length > 0;})
           - type: CheckBox
             name: bubbleRegline
             enable: >
               ({return ui['bubblePlot'].value() &&
-              ((ui['metaRegCovs'].value() || []).length > 0 ||
-              (ui['metaRegFactors'].value() || []).length > 0);})
+              (ui['metaRegCovs'].value() || []).length > 0;})
             children:
               - type: CheckBox
                 name: bubbleCi
                 enable: >
                   ({return ui['bubblePlot'].value() &&
                   ui['bubbleRegline'].value() &&
-                  ((ui['metaRegCovs'].value() || []).length > 0 ||
-                  (ui['metaRegFactors'].value() || []).length > 0);})
+                  (ui['metaRegCovs'].value() || []).length > 0;})
               - type: CheckBox
                 name: bubblePrediction
                 enable: >
                   ({return ui['bubblePlot'].value() &&
                   ui['bubbleRegline'].value() &&
-                  ((ui['metaRegCovs'].value() || []).length > 0 ||
-                  (ui['metaRegFactors'].value() || []).length > 0);})
+                  (ui['metaRegCovs'].value() || []).length > 0;})
           - type: CheckBox
             name: bubbleRefline
             enable: >
               ({return ui['bubblePlot'].value() &&
-              ((ui['metaRegCovs'].value() || []).length > 0 ||
-              (ui['metaRegFactors'].value() || []).length > 0);})
+              (ui['metaRegCovs'].value() || []).length > 0;})
           - type: CheckBox
             name: bubbleGrid
             enable: >
               ({return ui['bubblePlot'].value() &&
-              ((ui['metaRegCovs'].value() || []).length > 0 ||
-              (ui['metaRegFactors'].value() || []).length > 0);})
+              (ui['metaRegCovs'].value() || []).length > 0;})
           - type: CheckBox
             name: bubbleLegend
             enable: >
               ({return ui['bubblePlot'].value() &&
-              ((ui['metaRegCovs'].value() || []).length > 0 ||
-              (ui['metaRegFactors'].value() || []).length > 0);})
+              (ui['metaRegCovs'].value() || []).length > 0;})
             children:
               - type: ComboBox
                 name: bubbleLegendPos
                 enable: >
                   ({return ui['bubblePlot'].value() &&
                   ui['bubbleLegend'].value() &&
-                  ((ui['metaRegCovs'].value() || []).length > 0 ||
-                  (ui['metaRegFactors'].value() || []).length > 0);})
+                  (ui['metaRegCovs'].value() || []).length > 0;})
               - type: TextBox
                 name: bubbleLegendCex
                 format: number
@@ -827,8 +818,7 @@ children:
                 enable: >
                   ({return ui['bubblePlot'].value() &&
                   ui['bubbleLegend'].value() &&
-                  ((ui['metaRegCovs'].value() || []).length > 0 ||
-                  (ui['metaRegFactors'].value() || []).length > 0);})
+                  (ui['metaRegCovs'].value() || []).length > 0;})
 
   - type: CollapseBox
     label: Leave-One-Out Analysis

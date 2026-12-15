@@ -144,10 +144,27 @@ omitEmptyRows <- function(self, requiredVars) {
 #' size-preparation step, so this helper prepares their model during `.run()`
 #' before jamovi clears `self$data` and image rendering begins.
 #'
+#' Each element in `images` can be either a single `Image` or an `Array` of
+#' images (such as each meta-regression block's `bubblePlots` Array). For every
+#' element, this helper checks two things:
+#' - `$visible`: whether that `Image` or `Array` is visible (hidden elements
+#'   are ignored).
+#' - `$isFilled()`: whether it already has a rendered image. On an `Array`,
+#'   `Array$isFilled()` checks all visible child images inside the array and
+#'   returns `FALSE` if any single child image still needs rendering.
+#'
+#' If at least one visible element is not yet filled, `force(model)` is called.
+#' For multi-block collections like `self$metaRegModels`, forcing the binding
+#' does not mean refitting every block (e.g., after a plot-only change or
+#' resizing a single plot): `computeMetaRegModels()` restores already-cached
+#' blocks, skips blocks with no visible output, and fits only the remaining
+#' uncached visible blocks.
+#'
 #' @param model A model active binding, such as `self$model` or
-#'   `self$metaRegModels`. It is only forced when an image needs rendering.
-#' @param images An Image result element, or a list of Image result elements,
-#'   that depend on the model.
+#'   `self$metaRegModels`. It is only forced when at least one visible image
+#'   needs rendering.
+#' @param images An `Image` or `Array` result element, or a list of them, that
+#'   depends on the model.
 #' @return `NULL` invisibly. Called for the side effect of forcing `model`.
 #' @noRd
 prepareModelForImages <- function(model, images) {
