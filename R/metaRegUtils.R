@@ -347,10 +347,6 @@ populateMetaRegTexts <- function(self) {
 #' are computed via `predict()` so all powers of the covariate vary together
 #' across the x-axis instead of holding higher-order columns at their means.
 #'
-#' Visual styling overrides `meta`'s defaults (bubble sizes, colors, band
-#' fills, and line widths) to match `metafor::regplot()`'s default look for
-#' better contrast and line hierarchy.
-#'
 #' @param self The jamovi `self` object.
 #' @param key The model block key in `metaRegModels` (e.g.,
 #'   `image$parent$parent$key`).
@@ -383,17 +379,26 @@ renderBubblePlot <- function(self, key, covariate) {
     # Confidence and prediction bands are pointwise intervals centered on the
     # fitted regression line, so nest and suppress both when the regression
     # line is unchecked (matching jamovi's jmvplots scatterplot precedent,
-    # where lineSE is nested under regLine). Guard explicitly in R because
-    # meta::bubble() still draws CI/PI bands when regline = FALSE.
+    # where lineSE is nested under regLine). There is also a technical
+    # constraint in metafor::regplot(): for polynomial models MetaJam must pass
+    # custom predictions (`list.rma`) via `pred`, which hardcodes
+    # `addpred <- TRUE` (metafor/R/regplot.rma.r:111-119, 774-782), so custom
+    # polynomial CI/PI bands cannot be drawn without also drawing the
+    # regression line and its legend entry. Guard explicitly in R because
+    # meta::bubble() still draws linear CI/PI bands when regline = FALSE.
     ci = options$bubbleRegline && options$bubbleCi,
     prediction = options$bubbleRegline && options$bubblePrediction,
     studlab = options$bubbleStudyLabel,
-    # metafor::regplot() draws its default grid 20% darker than the white
-    # canvas ("#CCCCCC"; metafor/R/regplot.rma.r:89-90), leaving only a 5%
-    # step over the 15% CI fill ("#D9D9D9"). Use "#A6A6A6" (35% gray) to keep
-    # that same 20% step over the CI fill; although it matches the bubble fill,
-    # the grid is thin, dotted, and drawn beneath the black-bordered bubbles
-    # (and stays lighter than the 50% "#7F7F7F" reference line).
+    # meta::bubble() now closely matches metafor::regplot()'s visual defaults
+    # (exact on max.cex, opaque gray85/gray95 fills, line widths, and reference
+    # line; "darkgray" "#A9A9A9" vs metafor's "#A6A6A6" for bubble fill), so
+    # `grid` is the only visual override needed. metafor::regplot() draws its
+    # default grid 20% darker than the white canvas ("#CCCCCC";
+    # metafor/R/regplot.rma.r:89-90), leaving only a 5% step over the gray85
+    # ("#D9D9D9") CI fill. Use "#A6A6A6" (35% gray) to keep that same 20% step
+    # over the CI fill; although it is close to the bubble fill, the grid is
+    # thin, dotted, and drawn beneath the black-bordered bubbles (and stays
+    # lighter than the 50% "#7F7F7F" reference line).
     grid = if (options$bubbleGrid) {
       "#A6A6A6"
     } else {
@@ -410,47 +415,12 @@ renderBubblePlot <- function(self, key, covariate) {
       )
     } else {
       FALSE
-    },
-    # Styling overrides to match metafor::regplot()'s defaults via
-    # meta::bubble()'s named formatting lists (?meta-formatting), overriding
-    # only elements that differ from meta 9.1 (min.cex, col$col, col$line, lty,
-    # lwd$ci, and lwd$predict already match). In meta 9.1
-    # (meta/R/meta-aux.R:1535-1542, 1902-1906, 1974-1980), col.ref =
-    # "lightgray" (lwd.ref = 1) has low contrast against fill.ci and nearly
-    # disappears when prediction = TRUE because the semi-transparent fill.ci
-    # and fill.predict stack and darken the CI band; lwd = 1 also leaves the
-    # regression line the same width as CI, PI, and reference lines.
-    #
-    # Source checkpoints in metafor/R/regplot.rma.r (hex colors are .coladj()
-    # evaluated on a white canvas with black foreground — 5%, 15%, 35%, and 50%
-    # gray from white; metafor/R/misc.func.hidden.r:2161-2189):
-    # - line 4:   plim = c(0.5, 3) -> max.cex = 3
-    # - line 58:  bg = .coladj(..., light = -0.35) -> bg = "#A6A6A6"
-    # - line 100: shadecol = .coladj(..., -0.15 / -0.05)
-    #             -> fill$ci = "#D9D9D9", fill$predict = "#F2F2F2"
-    # - line 129: lcol = c(fg, fg, fg, .coladj(..., -0.5))
-    #             -> col$ci = col$predict = "black", col$ref = "#7F7F7F"
-    # - line 149: lwd = c(3, 1, 1, 2) -> lwd$lwd = 3, lwd$ref = 2
-    max.cex = 3,
-    bg = "#A6A6A6",
-    lwd = list(
-      lwd = 3,
-      ref = 2
-    ),
-    col = list(
-      ci = "black",
-      predict = "black",
-      ref = "#7F7F7F"
-    ),
-    fill = list(
-      ci = "#D9D9D9",
-      predict = "#F2F2F2"
-    )
+    }
   )
 
   # In metafor::regplot(), `pred` either toggles the line (TRUE/FALSE) or
   # supplies custom predictions (a `predict.rma` object). In meta::bubble(),
-  # `pred` defaults to `regline` (meta/R/bubble.R:230). Passing custom
+  # `pred` defaults to `regline` (meta/R/bubble.R:255). Passing custom
   # predictions always draws the line (regplot.rma.r:111-119), so only compute
   # and set `args$pred` when `bubbleRegline` is checked.
   if (options$bubbleRegline) {

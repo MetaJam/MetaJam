@@ -223,6 +223,12 @@ renderFunnelPlot <- function(self) {
     ) ||
       !is.na(model$null.effect))
 
+  # Override meta's grayscale palette (bg = "darkgray", col.contour =
+  # c("gray80", "gray70", "gray60")), where "darkgray" blends into the darker
+  # significance bands. Lightening the contours to gray90/80/70 keeps monotonic
+  # white-to-dark grading for smaller p-values while darkening points to gray40
+  # preserves contrast against gray70 and keeps black circle outlines distinct
+  # on overlapping points (unlike metafor's solid pch = 19 dots).
   if (useContour) {
     fun <- meta::funnel(
       model,
@@ -346,6 +352,7 @@ renderTrimFillFunnelPlot <- function(self) {
     ) ||
       !is.na(self$model$null.effect))
 
+  # Use the same gray40 / gray90-80-70 palette rationale as renderFunnelPlot().
   if (useContour) {
     fun <- meta::funnel(
       model,
