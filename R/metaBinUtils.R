@@ -83,7 +83,7 @@ computeBinSubgroupModels <- function(self) {
   for (i in missing) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
-    args$subgroup <- self$data[[vars[[i]]]]
+    args$subgroup <- asFactor(self$data[[vars[[i]]]])
     args$subgroup.name <- vars[[i]]
 
     models[[i]] <- relabelBinWarnings(do.call(meta::metabin, args))

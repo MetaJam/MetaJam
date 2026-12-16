@@ -223,6 +223,10 @@ computeMetaRegModels <- function(self) {
     data[options$metaRegCovs],
     jmvcore::toNumeric
   )
+  data[options$metaRegFactors] <- lapply(
+    data[options$metaRegFactors],
+    asFactor
+  )
 
   moderatorData <- data[moderators]
   names(moderatorData) <- jmvcore::toB64(moderators)

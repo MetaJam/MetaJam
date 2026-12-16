@@ -136,6 +136,30 @@ omitEmptyRows <- function(self, requiredVars) {
 }
 
 
+#' Coerce a Vector to an Unordered Factor
+#'
+#' Converts `x` to a factor via `as.factor()` and strips only the `"ordered"`
+#' S3 class. Jamovi supplies ordinal variables as `c("ordered", "factor")`,
+#' which `as.factor()` leaves unchanged. Keeping `"ordered"` causes
+#' `meta::metareg()` (`metafor` / `stats::model.matrix()`) to fit orthogonal
+#' polynomial contrasts (`contr.poly`, producing `.L`/`.Q` terms) instead of
+#' standard treatment contrasts against the reference level.
+#'
+#' Removing `"ordered"` with `setdiff()` instead of calling
+#' `factor(..., ordered = FALSE)` preserves custom level order, unused factor
+#' levels, attributes, and any additional S3 classes.
+#'
+#' @param x A vector or factor to coerce.
+#' @return An unordered factor with original levels and non-ordered classes
+#'   preserved.
+#' @noRd
+asFactor <- function(x) {
+  x <- as.factor(x)
+  class(x) <- setdiff(class(x), "ordered")
+  x
+}
+
+
 #' Prepare Model Objects for Fixed-Size Images
 #'
 #' Fixed-size images do not pass through `updateForestSize()`. Forest images
