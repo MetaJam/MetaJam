@@ -87,6 +87,10 @@ children:
             format: number
             width: normal
             suffix: "%"
+            suggestedValues:
+              - 90
+              - 95
+              - 99
       - type: CheckBox
         name: nullEffectEnabled
         children:
@@ -106,6 +110,11 @@ children:
             format: number
             enable: (irscaleEnabled)
             width: large
+            suggestedValues:
+              - 100
+              - 1000
+              - 10000
+              - 100000
             cell:
               row: 0
               column: 1
@@ -114,6 +123,11 @@ children:
             format: string
             enable: (irscaleEnabled)
             width: large
+            suggestedValues:
+              - person-days
+              - person-weeks
+              - person-months
+              - person-years
             cell:
               row: 0
               column: 2
@@ -796,6 +810,10 @@ children:
                   ({return ui['bubblePlot'].value() &&
                   ui['bubbleLegend'].value() &&
                   (ui['metaRegCovs'].value() || []).length > 0;})
+                suggestedValues:
+                  - 75
+                  - 100
+                  - 125
 
   - type: CollapseBox
     label: Leave-One-Out Analysis
@@ -1209,6 +1227,10 @@ children:
                             format: number
                             suffix: "%"
                             enable: (funnelPlot && funnelContour && funnelLegend && nullEffectEnabled)
+                            suggestedValues:
+                              - 75
+                              - 100
+                              - 125
               - type: CheckBox
                 name: asymmetryTest
                 children:
@@ -1272,6 +1294,10 @@ children:
                             format: number
                             suffix: "%"
                             enable: (trimFill && trimFillFunnelPlot && trimFillFunnelLegend)
+                            suggestedValues:
+                              - 75
+                              - 100
+                              - 125
           - type: Content
             name: doiLfk
             children:
@@ -1290,5 +1316,9 @@ children:
                         format: number
                         suffix: "%"
                         enable: (doiPlot && doiPlotLegend)
+                        suggestedValues:
+                          - 75
+                          - 100
+                          - 125
               - type: CheckBox
                 name: lfkIndex

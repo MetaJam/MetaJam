@@ -96,6 +96,10 @@ children:
             format: number
             width: normal
             suffix: "%"
+            suggestedValues:
+              - 90
+              - 95
+              - 99
       - type: CheckBox
         name: summary
 
@@ -819,6 +823,10 @@ children:
                   ({return ui['bubblePlot'].value() &&
                   ui['bubbleLegend'].value() &&
                   (ui['metaRegCovs'].value() || []).length > 0;})
+                suggestedValues:
+                  - 75
+                  - 100
+                  - 125
 
   - type: CollapseBox
     label: Leave-One-Out Analysis
@@ -1244,6 +1252,10 @@ children:
                             format: number
                             suffix: "%"
                             enable: (funnelPlot && funnelContour && funnelLegend)
+                            suggestedValues:
+                              - 75
+                              - 100
+                              - 125
               - type: CheckBox
                 name: asymmetryTest
                 children:
@@ -1307,6 +1319,10 @@ children:
                             format: number
                             suffix: "%"
                             enable: (trimFill && trimFillFunnelPlot && trimFillFunnelLegend)
+                            suggestedValues:
+                              - 75
+                              - 100
+                              - 125
           - type: Content
             name: doiLfk
             children:
@@ -1325,5 +1341,9 @@ children:
                         format: number
                         suffix: "%"
                         enable: (doiPlot && doiPlotLegend)
+                        suggestedValues:
+                          - 75
+                          - 100
+                          - 125
               - type: CheckBox
                 name: lfkIndex
