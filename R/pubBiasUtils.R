@@ -205,6 +205,12 @@ populateLfkIndexText <- function(self) {
 #' using correct statistical notation (strict `<` on lower bound,
 #' `\u2264` on upper bound), including the white non-significant region.
 #'
+#' Known trade-off (also applies to `renderTrimFillFunnelPlot()`): for `PLOGIT`
+#' near 0 or 1 and `ZCOR` near +/-1, `meta::funnel()` can still produce uneven
+#' x-axis ticks (`guido-s/meta#127`). MetaJam intentionally omits a custom `at`
+#' ticks control to keep the UI simple; reconsider adding one only if users
+#' request manual tick overrides.
+#'
 #' @param self The jamovi `self` object.
 #' @return TRUE if the plot was successfully rendered, FALSE otherwise.
 #' @noRd
