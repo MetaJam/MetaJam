@@ -35,6 +35,8 @@ description: >-
   meta-analysis, and publication bias.<br><br> <b>For documentation, tutorials,
   and support, please visit:</b> <a href="https://metajam.pages.dev"
   target="_blank">metajam.pages.dev</a>
+menuIcons:
+  MetaJam: icons/metajam.svg
 analyses:
   - title: Continuous Outcomes Meta-Analysis
     name: metaCont

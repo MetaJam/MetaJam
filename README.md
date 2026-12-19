@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="analysis-metajam.svg" alt="MetaJam" width="296" height="176">
+<img src="jamovi/icons/metajam.svg" alt="MetaJam" width="296" height="176">
 
 # MetaJam
 
