@@ -44,7 +44,7 @@ Remotes:
     guido-s/metabook@a6ed112037848941c4b27071a12c4165af6edffd,
     guido-s/meta@511866d7ed541dab8959c3920e1bcd1cc76ad2cc,
     wviechtb/metafor@1c2255525ce10193aadc367921c207d7d25f4b21,
-    mcguinlu/robvis@70d69aeaf20cb3725b1d4919f23b824095a508b8
+    mcguinlu/robvis@0c59cf1725ca3e18016d28903d4e01fd0a37bcf9
 Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
 Encoding: UTF-8
