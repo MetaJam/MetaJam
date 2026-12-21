@@ -127,7 +127,8 @@ buildForestArgs <- function(model, options, sortKey, ...) {
 #' @param sortDirection Sort direction (`"asc"` or `"desc"`).
 #' @param sortVariable External data variable selected for sorting, if any.
 #' @param data Analysis data frame, used when sorting by a data column.
-#' @return A numeric sort key, or `NULL` for original ascending order.
+#' @return A numeric sort key, or `NULL` for original ascending order or when
+#'   no model is available.
 #' @noRd
 prepareForestSortKey <- function(
   image,
@@ -141,7 +142,16 @@ prepareForestSortKey <- function(
     return(image$state$sortKey)
   }
 
-  if ((sortBy == "none" && sortDirection == "asc") || is.null(model)) {
+  if (is.null(model)) {
+    # Keep image$state NULL (not list(sortKey = NULL)) when no model exists:
+    # renderForest() will return FALSE leaving path == "", and a non-NULL
+    # state with path == "" leaves the image stuck in ANALYSIS_RENDERING
+    # (jmvcore/R/image.R:243-247).
+    image$setState(NULL)
+    return()
+  }
+
+  if (sortBy == "none" && sortDirection == "asc") {
     image$setState(list(sortKey = NULL))
     return()
   }
@@ -203,6 +213,12 @@ prepareForestSortKey <- function(
 
   if (startsWith(sortBy, "varid::")) {
     sortValue <- data[[sortVariable]]
+    # Subgroup models may drop rows with missing subgroup values via `subset`,
+    # leaving fewer studies in `model` than in `data`. Apply the same
+    # `model$subset` mask to `sortValue` so `sortvar` matches included studies.
+    if (!is.null(model$subset)) {
+      sortValue <- sortValue[model$subset]
+    }
   }
 
   sortKey <- xtfrm(sortValue)

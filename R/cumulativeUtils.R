@@ -10,7 +10,7 @@ computeCumulativeModel <- function(self) {
   # Cross-cycle cache (restored via clearWith)
   cached <- self$results$cumulativeText$state
   if (!is.null(cached)) {
-    return(cached)
+    return(cached$value)
   }
 
   if (is.null(self$model)) {
@@ -25,11 +25,11 @@ computeCumulativeModel <- function(self) {
   # If prediction is later enabled for "both", meta will select random.
   prediction <- options$cumulativePrediction && options$model == "random"
 
-  result <- if (
+  if (
     options$cumulativeSortBy == "none" &&
       options$cumulativeSortDirection == "asc"
   ) {
-    meta::metacum(self$model, prediction = prediction)
+    sortKey <- NULL
   } else {
     # Prepare the cumulative sort key
     sortValue <- switch(
@@ -63,52 +63,60 @@ computeCumulativeModel <- function(self) {
     if (options$cumulativeSortDirection == "desc") {
       sortKey <- -sortKey
     }
-
-    meta::metacum(
-      self$model,
-      sortvar = sortKey,
-      prediction = prediction
-    )
   }
 
-  # Match stripModel(): calls are not used by MetaJam and can become large if
-  # this calculation is ever changed to a call-capturing path such as do.call().
-  # Keep $x (already stripped in self$model) because forest.metacum() reads it
-  # for method/continuity-correction details.
-  result$call <- NULL
-
   # Cache for next cycle
-  self$results$cumulativeText$setState(result)
-  result
+  cacheModel(self$results$cumulativeText, {
+    result <- if (is.null(sortKey)) {
+      meta::metacum(self$model, prediction = prediction)
+    } else {
+      meta::metacum(
+        self$model,
+        sortvar = sortKey,
+        prediction = prediction
+      )
+    }
+
+    # Match stripModel(): calls are not used by MetaJam and can become large if
+    # this calculation is ever changed to a call-capturing path such as
+    # do.call(). Keep $x (already stripped in self$model) because
+    # forest.metacum() reads it for method/continuity-correction details.
+    if (!is.null(result)) {
+      result$call <- NULL
+    }
+
+    result
+  })
 }
 
 
 #' Populate the Cumulative Meta-Analysis Text
 #'
 #' Called from `.run()` after `hasRequiredVars()` has passed.
-#' Guards: skips when hidden, already filled (clearWith cache hit),
-#' or the cumulative model is NULL. We use the NULL check of the model here
-#' across our module mainly as a proxy that required variables are available,
-#' which we already verified in `.run()` before reaching this line. Although
-#' redundant, we keep it for clarity.
+#' Skips when hidden or already filled (`clearWith` cache hit). When the
+#' cumulative model is `NULL` (for example, `k < 2`), writes a title-only
+#' placeholder so stale HTML from an earlier run is cleared.
 #'
 #' @param self The jamovi `self` object.
 #' @return `NULL` invisibly. Called for side effects.
 #' @noRd
 populateCumulativeText <- function(self) {
   textResult <- self$results$cumulativeText
-  if (
-    !textResult$visible ||
-      textResult$isFilled() ||
-      is.null(self$cumulativeModel)
-  ) {
+  if (!textResult$visible || textResult$isFilled()) {
+    return(invisible(NULL))
+  }
+
+  title <- "Cumulative Meta-Analysis Summary"
+  model <- self$cumulativeModel
+  if (is.null(model)) {
+    textResult$setContent(asHtml(title = title))
     return(invisible(NULL))
   }
 
   textResult$setContent(
     asHtml(
-      summary(self$cumulativeModel),
-      title = "Cumulative Meta-Analysis Summary",
+      summary(model),
+      title = title,
       modifier = function(out) {
         if (length(out) > 0 && out[1] == "Cumulative meta-analysis") {
           out[-c(1, 2)]

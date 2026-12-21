@@ -40,17 +40,16 @@ initSubgroupModels <- function(self, requiredVars) {
 #' Populate Subgroup Text for All Variables
 #'
 #' Called from `.run()` after `hasRequiredVars()` has passed.
-#' Guards: skips when hidden, already filled (clearWith cache hit),
-#' or subgroup model is NULL. We use the NULL check of the model here
-#' across our module mainly as a proxy that required variables are
-#' available, which we already verified in `.run()` before reaching
-#' this line. Although redundant, we keep it for clarity.
+#' Skips per variable when hidden or already filled (`clearWith` cache hit).
+#' When a subgroup model is `NULL`, writes a title-only placeholder so stale
+#' HTML from an earlier run is cleared.
 #'
 #' @param self The jamovi `self` object.
 #' @return `NULL` invisibly. Called for side effects.
 #' @noRd
 populateSubgroupTexts <- function(self) {
   modelsArray <- self$results$subgroupModels
+  title <- "Subgroup Analysis Summary"
 
   for (i in seq_along(self$options$subgroupVariables)) {
     textResult <- modelsArray$get(key = i)$subgroupText
@@ -61,11 +60,12 @@ populateSubgroupTexts <- function(self) {
 
     model <- self$subgroupModels[[i]]
     if (is.null(model)) {
+      textResult$setContent(asHtml(title = title))
       next
     }
 
     textResult$setContent(
-      asHtml(summary(model), title = "Subgroup Analysis Summary")
+      asHtml(summary(model), title = title)
     )
   }
 
@@ -147,4 +147,56 @@ buildSubgroupForestArgs <- function(model, options, sortKey, ...) {
     print.subgroup.name = options$printSubgroupName,
     ...
   )
+}
+
+
+#' Apply Subgroup Arguments and Omit Missing Subgroup Rows
+#'
+#' Attaches `subgroup`, `subgroup.name`, and (when missing values are present)
+#' `subset` to a copy of the base `meta` argument list. Passing `subset` lets
+#' `meta` exclude rows with missing subgroup assignments before its internal
+#' `chkmiss(subgroup)` check, while preserving the logical inclusion mask in
+#' `model$subset` for downstream external forest sorting.
+#'
+#' Call this inside `cacheModel()` so the omission INFO message is stored
+#' with the cached subgroup model and displayed inside that subgroup's Group.
+#'
+#' @param args Base argument list built by `build*ModelArgs()`.
+#' @param data The analysis data frame (`self$data`, after `omitEmptyRows()`).
+#' @param varName Character string name of the subgroup column.
+#' @return Updated argument list ready for `do.call(meta::meta*, ...)`.
+#' @noRd
+applySubgroupArgs <- function(args, data, varName) {
+  subgroup <- asFactor(data[[varName]])
+  args$subgroup <- subgroup
+  args$subgroup.name <- varName
+
+  missingRows <- is.na(subgroup)
+  if (all(missingRows)) {
+    jmvcore::reject(
+      'All included studies have missing values in the subgroup variable "{}".',
+      code = NULL,
+      varName
+    )
+  }
+
+  if (any(missingRows)) {
+    omitted <- sum(missingRows)
+    message(
+      "Omitted ",
+      omitted,
+      " row",
+      if (omitted == 1) "" else "s",
+      " (",
+      formatOmittedRows(rownames(data)[missingRows]),
+      ") with missing values in \"",
+      varName,
+      "\"."
+    )
+    args$subset <- !missingRows
+  } else {
+    args$subset <- NULL
+  }
+
+  args
 }

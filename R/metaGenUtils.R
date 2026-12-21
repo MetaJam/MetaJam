@@ -10,7 +10,7 @@ computeGenModel <- function(self) {
   # Cross-cycle cache (restored via clearWith)
   cached <- self$results$text$state
   if (!is.null(cached)) {
-    return(cached)
+    return(cached$value)
   }
 
   args <- buildGenModelArgs(self)
@@ -18,12 +18,11 @@ computeGenModel <- function(self) {
     return()
   }
 
-  model <- do.call(meta::metagen, args)
-  model <- stripModel(model)
-
   # Cache for next cycle
-  self$results$text$setState(model)
-  model
+  cacheModel(self$results$text, {
+    model <- do.call(meta::metagen, args)
+    stripModel(model)
+  })
 }
 
 
@@ -60,10 +59,12 @@ computeGenSubgroupModels <- function(self) {
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
-    # Cross-cycle cache (restored via clearWith)
+    # Cross-cycle cache (restored via clearWith). Use [i] <- list(...) rather
+    # than [[i]] <- so a NULL cached value preserves slot i instead of deleting
+    # it and shifting subsequent models.
     cached <- cacheElement$state
     if (!is.null(cached)) {
-      models[[i]] <- cached
+      models[i] <- list(cached$value)
       next
     }
 
@@ -88,14 +89,15 @@ computeGenSubgroupModels <- function(self) {
   for (i in missing) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
-    args$subgroup <- asFactor(self$data[[vars[[i]]]])
-    args$subgroup.name <- vars[[i]]
-
-    models[[i]] <- do.call(meta::metagen, args)
-    models[[i]] <- stripModel(models[[i]])
-
-    # Cache for next cycle
-    cacheElement$setState(models[[i]])
+    # Cache for next cycle. Use [i] <- list(...) so a NULL value preserves
+    # slot i instead of deleting it.
+    models[i] <- list(
+      cacheModel(cacheElement, {
+        subgroupArgs <- applySubgroupArgs(args, self$data, vars[[i]])
+        model <- do.call(meta::metagen, subgroupArgs)
+        stripModel(model)
+      })
+    )
   }
 
   models

@@ -24,23 +24,27 @@ initText <- function(textResult, options, requiredVars, title) {
 #' Populate the Main Summary Text
 #'
 #' Called from `.run()` after `hasRequiredVars()` has passed.
-#' Guards: skips when hidden, already filled (clearWith cache hit),
-#' or model is NULL. We use the NULL check of the model here across our
-#' module mainly as a proxy that required variables are available, which
-#' we already verified in `.run()` before reaching this line. Although
-#' redundant, we keep it for clarity.
+#' Skips when hidden or already filled (`clearWith` cache hit). When the
+#' model is `NULL`, writes a title-only placeholder so stale HTML from an
+#' earlier run is cleared.
 #'
 #' @param self The jamovi `self` object.
 #' @return `NULL` invisibly. Called for side effects.
 #' @noRd
 populateMainText <- function(self) {
   textResult <- self$results$text
-  if (!textResult$visible || textResult$isFilled() || is.null(self$model)) {
+  if (!textResult$visible || textResult$isFilled()) {
     return(invisible(NULL))
   }
-  textResult$setContent(
-    asHtml(summary(self$model), title = "Meta-Analysis Summary")
-  )
+
+  title <- "Meta-Analysis Summary"
+  model <- self$model
+  if (is.null(model)) {
+    textResult$setContent(asHtml(title = title))
+    return(invisible(NULL))
+  }
+
+  textResult$setContent(asHtml(summary(model), title = title))
 
   invisible(NULL)
 }
@@ -119,7 +123,7 @@ omitEmptyRows <- function(self, requiredVars) {
     " row",
     if (omitted == 1) "" else "s",
     " (",
-    paste(rownames(data)[emptyRows], collapse = ", "),
+    formatOmittedRows(rownames(data)[emptyRows]),
     ") because all required variables are empty in ",
     if (omitted == 1) "this row." else "these rows."
   )
@@ -133,6 +137,33 @@ omitEmptyRows <- function(self, requiredVars) {
   }
 
   filteredData
+}
+
+
+#' Format a List of Omitted Row Labels for Notices
+#'
+#' Collapses row labels into a readable comma-separated string, capping long
+#' lists (e.g., `"2, 4, 8, and 190 more"`) so notices stay compact on large
+#' datasheets.
+#'
+#' @param rowLabels Character vector of omitted row labels (typically from
+#'   `rownames(data)`).
+#' @param maxShown Maximum number of row labels to display verbatim before
+#'   summarizing the remainder.
+#' @return A single formatted string.
+#' @noRd
+formatOmittedRows <- function(rowLabels, maxShown = 10) {
+  n <- length(rowLabels)
+  if (n <= maxShown) {
+    return(paste(rowLabels, collapse = ", "))
+  }
+
+  paste0(
+    paste(rowLabels[seq_len(maxShown)], collapse = ", "),
+    ", and ",
+    n - maxShown,
+    " more"
+  )
 }
 
 
@@ -224,6 +255,13 @@ prepareModelForImages <- function(model, images) {
 #' @return The cleaned model.
 #' @noRd
 stripModel <- function(model) {
+  # Guard against NULL models before touching fields so callers never have to
+  # rely on R's no-op behavior for NULL field removal, and future non-NULL
+  # assignments cannot turn NULL into a list.
+  if (is.null(model)) {
+    return(NULL)
+  }
+
   # 1. Base models: strip the heavy do.call closures.
   model$call <- NULL
 

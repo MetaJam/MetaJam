@@ -9,7 +9,7 @@ computeLeaveOneOutModel <- function(self) {
   # Cross-cycle cache (restored via clearWith)
   cached <- self$results$leaveOneOutText$state
   if (!is.null(cached)) {
-    return(cached)
+    return(cached$value)
   }
 
   if (is.null(self$model)) {
@@ -22,46 +22,51 @@ computeLeaveOneOutModel <- function(self) {
   prediction <- self$options$leaveOneOutPrediction &&
     self$options$model == "random"
 
-  result <- meta::metainf(self$model, prediction = prediction)
-
-  # Match stripModel(): calls are not used by MetaJam and can become large if
-  # this calculation is ever changed to a call-capturing path such as do.call().
-  # Keep $x (already stripped in self$model) because forest.metainf() delegates
-  # to forest.metacum(), which reads it for method/continuity-correction info.
-  result$call <- NULL
-
   # Cache for next cycle
-  self$results$leaveOneOutText$setState(result)
-  result
+  cacheModel(self$results$leaveOneOutText, {
+    result <- meta::metainf(self$model, prediction = prediction)
+
+    # Match stripModel(): calls are not used by MetaJam and can become large if
+    # this calculation is ever changed to a call-capturing path such as
+    # do.call(). Keep $x (already stripped in self$model) because
+    # forest.metainf() delegates to forest.metacum(), which reads it for
+    # method/continuity-correction info.
+    if (!is.null(result)) {
+      result$call <- NULL
+    }
+
+    result
+  })
 }
 
 
 #' Populate the Leave-One-Out Text
 #'
 #' Called from `.run()` after `hasRequiredVars()` has passed.
-#' Guards: skips when hidden, already filled (clearWith cache hit),
-#' or leave-one-out model is NULL. We use the NULL check of the model here
-#' across our module mainly as a proxy that required variables are available,
-#' which we already verified in `.run()` before reaching this line. Although
-#' redundant, we keep it for clarity.
+#' Skips when hidden or already filled (`clearWith` cache hit). When the
+#' leave-one-out model is `NULL` (for example, `k < 2`), writes a title-only
+#' placeholder so stale HTML from an earlier run is cleared.
 #'
 #' @param self The jamovi `self` object.
 #' @return `NULL` invisibly. Called for side effects.
 #' @noRd
 populateLeaveOneOutText <- function(self) {
   textResult <- self$results$leaveOneOutText
-  if (
-    !textResult$visible ||
-      textResult$isFilled() ||
-      is.null(self$leaveOneOutModel)
-  ) {
+  if (!textResult$visible || textResult$isFilled()) {
+    return(invisible(NULL))
+  }
+
+  title <- "Leave-One-Out Analysis Summary"
+  model <- self$leaveOneOutModel
+  if (is.null(model)) {
+    textResult$setContent(asHtml(title = title))
     return(invisible(NULL))
   }
 
   textResult$setContent(
     asHtml(
-      summary(self$leaveOneOutModel),
-      title = "Leave-One-Out Analysis Summary",
+      summary(model),
+      title = title,
       modifier = function(out) {
         if (length(out) > 0 && out[1] == "Leave-one-out meta-analysis") {
           out[-c(1, 2)]

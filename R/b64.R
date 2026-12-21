@@ -46,8 +46,9 @@ decodeB64 <- function(text, b64Map) {
 
 #' Decode B64 tokens in warnings, messages, and errors
 #'
-#' Warnings and messages are re-signaled after decoding so the existing
-#' `runSafe()` collector can keep handling notices in one place. The original
+#' Warnings and messages are re-signaled after decoding so the notice handlers
+#' in `notices.R` can keep handling them in one place. Package startup messages
+#' are left untouched so `collectNotices()` still filters them out. The original
 #' B64 condition is muffled. Errors are decoded and rethrown so jamovi displays
 #' original variable names.
 #'
@@ -64,7 +65,14 @@ decodeB64Conditions <- function(expr, b64Map) {
         invokeRestart("muffleWarning")
       },
       message = function(m) {
-        message(decodeB64(conditionMessage(m), b64Map))
+        # Re-signaling with message() strips the packageStartupMessage class,
+        # which would bypass collectNotices()'s startup-message filter.
+        if (inherits(m, "packageStartupMessage")) {
+          return()
+        }
+        # message() appends a newline by default; set appendLF = FALSE to avoid
+        # adding an extra newline when re-signaling.
+        message(decodeB64(conditionMessage(m), b64Map), appendLF = FALSE)
         invokeRestart("muffleMessage")
       }
     ),

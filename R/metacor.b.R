@@ -145,112 +145,108 @@ metaCorClass <- R6::R6Class(
         return(invisible(NULL))
       }
 
-      collector <- newCollector()
-      runSafe(
-        {
-          # Save the original data before omitting empty rows.
-          # Restore it when .run() exits.
-          originalData <- self$data
-          on.exit(private$.data <- originalData, add = TRUE)
+      # Save the original data before omitting empty rows and restore it when
+      # .run() exits. Kept above withNotices() so on.exit() clearly belongs to
+      # .run() and the filtered data remains active across all of withNotices().
+      originalData <- self$data
+      on.exit(private$.data <- originalData, add = TRUE)
 
-          private$.data <- omitEmptyRows(self, private$.requiredVars)
+      withNotices(self, {
+        private$.data <- omitEmptyRows(self, private$.requiredVars)
 
-          sortKey <- prepareForestSortKey(
-            image = self$results$plot,
-            model = self$model,
-            sortBy = self$options$sortBy,
-            sortDirection = self$options$sortDirection,
-            sortVariable = self$options$sortVariable,
-            data = self$data
-          )
+        sortKey <- prepareForestSortKey(
+          image = self$results$plot,
+          model = self$model,
+          sortBy = self$options$sortBy,
+          sortDirection = self$options$sortDirection,
+          sortVariable = self$options$sortVariable,
+          data = self$data
+        )
 
-          updateForestSize(
-            image = self$results$plot,
-            args = buildForestArgs(
-              self$model,
-              self$options,
-              sortKey = sortKey
-            ),
-            sizeCache = self$results$plotSizeCache
-          )
-
-          for (i in seq_along(self$options$subgroupVariables)) {
-            group <- self$results$subgroupModels$get(key = i)
-            subgroupSortKey <- prepareForestSortKey(
-              image = group$subgroupPlot,
-              model = self$subgroupModels[[i]],
-              sortBy = self$options$subgroupSortBy,
-              sortDirection = self$options$subgroupSortDirection,
-              sortVariable = self$options$subgroupSortVariable,
-              data = self$data
-            )
-
-            updateForestSize(
-              image = group$subgroupPlot,
-              args = buildSubgroupForestArgs(
-                self$subgroupModels[[i]],
-                self$options,
-                sortKey = subgroupSortKey
-              ),
-              sizeCache = self$results$subgroupPlotSizeCache,
-              sizeCacheKey = self$options$subgroupVariables[[i]]
-            )
-          }
-
-          leaveOneOutSortKey <- prepareForestSortKey(
-            image = self$results$leaveOneOutPlot,
-            model = self$leaveOneOutModel,
-            sortBy = self$options$leaveOneOutSortBy,
-            sortDirection = self$options$leaveOneOutSortDirection,
-            sortVariable = self$options$leaveOneOutSortVariable,
-            data = self$data
-          )
-
-          updateForestSize(
-            image = self$results$leaveOneOutPlot,
-            args = buildLeaveOneOutForestArgs(
-              self,
-              sortKey = leaveOneOutSortKey
-            ),
-            sizeCache = self$results$leaveOneOutPlotSizeCache
-          )
-
-          updateForestSize(
-            image = self$results$cumulativePlot,
-            args = buildCumulativeForestArgs(self),
-            sizeCache = self$results$cumulativePlotSizeCache
-          )
-
-          prepareModelForImages(
+        updateForestSize(
+          image = self$results$plot,
+          args = buildForestArgs(
             self$model,
-            list(
-              self$results$funnelPlot,
-              self$results$asymmetryPlot,
-              self$results$doiPlot
-            )
-          )
-          prepareModelForImages(
-            self$trimFillModel,
-            self$results$trimFillFunnelPlot
-          )
-          bubblePlots <- lapply(
-            self$results$metaRegModels$items,
-            function(group) group$bubblePlots
-          )
-          prepareModelForImages(self$metaRegModels, bubblePlots)
+            self$options,
+            sortKey = sortKey
+          ),
+          sizeCache = self$results$plotSizeCache
+        )
 
-          populateMainText(self)
-          populateSubgroupTexts(self)
-          populateMetaRegTexts(self)
-          populateLeaveOneOutText(self)
-          populateCumulativeText(self)
-          populateAsymmetryTestText(self)
-          populateTrimFillText(self)
-          populateLfkIndexText(self)
-        },
-        collector
-      )
-      displayNotices(self, collector)
+        for (i in seq_along(self$options$subgroupVariables)) {
+          group <- self$results$subgroupModels$get(key = i)
+          subgroupSortKey <- prepareForestSortKey(
+            image = group$subgroupPlot,
+            model = self$subgroupModels[[i]],
+            sortBy = self$options$subgroupSortBy,
+            sortDirection = self$options$subgroupSortDirection,
+            sortVariable = self$options$subgroupSortVariable,
+            data = self$data
+          )
+
+          updateForestSize(
+            image = group$subgroupPlot,
+            args = buildSubgroupForestArgs(
+              self$subgroupModels[[i]],
+              self$options,
+              sortKey = subgroupSortKey
+            ),
+            sizeCache = self$results$subgroupPlotSizeCache,
+            sizeCacheKey = self$options$subgroupVariables[[i]]
+          )
+        }
+
+        leaveOneOutSortKey <- prepareForestSortKey(
+          image = self$results$leaveOneOutPlot,
+          model = self$leaveOneOutModel,
+          sortBy = self$options$leaveOneOutSortBy,
+          sortDirection = self$options$leaveOneOutSortDirection,
+          sortVariable = self$options$leaveOneOutSortVariable,
+          data = self$data
+        )
+
+        updateForestSize(
+          image = self$results$leaveOneOutPlot,
+          args = buildLeaveOneOutForestArgs(
+            self,
+            sortKey = leaveOneOutSortKey
+          ),
+          sizeCache = self$results$leaveOneOutPlotSizeCache
+        )
+
+        updateForestSize(
+          image = self$results$cumulativePlot,
+          args = buildCumulativeForestArgs(self),
+          sizeCache = self$results$cumulativePlotSizeCache
+        )
+
+        prepareModelForImages(
+          self$model,
+          list(
+            self$results$funnelPlot,
+            self$results$asymmetryPlot,
+            self$results$doiPlot
+          )
+        )
+        prepareModelForImages(
+          self$trimFillModel,
+          self$results$trimFillFunnelPlot
+        )
+        bubblePlots <- lapply(
+          self$results$metaRegModels$items,
+          function(group) group$bubblePlots
+        )
+        prepareModelForImages(self$metaRegModels, bubblePlots)
+
+        populateMainText(self)
+        populateSubgroupTexts(self)
+        populateMetaRegTexts(self)
+        populateLeaveOneOutText(self)
+        populateCumulativeText(self)
+        populateAsymmetryTestText(self)
+        populateTrimFillText(self)
+        populateLfkIndexText(self)
+      })
     },
 
     # Render functions: called by jmvcore when the corresponding plot needs to

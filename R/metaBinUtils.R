@@ -9,7 +9,7 @@
 computeBinModel <- function(self) {
   cached <- self$results$text$state
   if (!is.null(cached)) {
-    return(cached)
+    return(cached$value)
   }
 
   args <- buildBinModelArgs(self)
@@ -17,11 +17,10 @@ computeBinModel <- function(self) {
     return()
   }
 
-  model <- relabelBinWarnings(do.call(meta::metabin, args))
-  model <- stripModel(model)
-
-  self$results$text$setState(model)
-  model
+  cacheModel(self$results$text, {
+    model <- relabelBinWarnings(do.call(meta::metabin, args))
+    stripModel(model)
+  })
 }
 
 
@@ -56,9 +55,11 @@ computeBinSubgroupModels <- function(self) {
   for (i in seq_along(vars)) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
+    # Use [i] <- list(...) rather than [[i]] <- so a NULL cached value preserves
+    # slot i instead of deleting it and shifting subsequent models.
     cached <- cacheElement$state
     if (!is.null(cached)) {
-      models[[i]] <- cached
+      models[i] <- list(cached$value)
       next
     }
 
@@ -83,13 +84,15 @@ computeBinSubgroupModels <- function(self) {
   for (i in missing) {
     cacheElement <- modelsArray$get(key = i)$subgroupText
 
-    args$subgroup <- asFactor(self$data[[vars[[i]]]])
-    args$subgroup.name <- vars[[i]]
-
-    models[[i]] <- relabelBinWarnings(do.call(meta::metabin, args))
-    models[[i]] <- stripModel(models[[i]])
-
-    cacheElement$setState(models[[i]])
+    # Use [i] <- list(...) so a NULL value preserves slot i instead of deleting
+    # it.
+    models[i] <- list(
+      cacheModel(cacheElement, {
+        subgroupArgs <- applySubgroupArgs(args, self$data, vars[[i]])
+        model <- relabelBinWarnings(do.call(meta::metabin, subgroupArgs))
+        stripModel(model)
+      })
+    )
   }
 
   models

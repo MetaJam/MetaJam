@@ -12,7 +12,7 @@ computeTrimFillModel <- function(self) {
   # Cross-cycle cache (restored via clearWith)
   cached <- self$results$trimFillText$state
   if (!is.null(cached)) {
-    return(cached)
+    return(cached$value)
   }
 
   if (is.null(self$model)) {
@@ -29,47 +29,46 @@ computeTrimFillModel <- function(self) {
     FALSE
   }
 
-  tf_model <- meta::trimfill(
-    self$model,
-    left = side,
-    type = options$trimFillEstimator,
-    ma.common = options$trimFillIterationModel == "common",
-    common = options$trimFillPoolingModel %in% c("both", "common"),
-    random = options$trimFillPoolingModel %in% c("both", "random"),
-    # meta::trimfill() inherits prediction = x$prediction from the base model
-    # (meta/R/trimfill.R:182). Guard it on trimFillPoolingModel so a
-    # common-effect-only trim-and-fill pooling model never prints a
-    # random-effects prediction interval when the main model has prediction
-    # enabled. Known trade-off: when the main model is common-only,
-    # self$model$prediction is forced FALSE, so trim-and-fill cannot display a
-    # prediction interval even if its own pooling model includes random
-    # effects. We accept this minor limitation rather than (1) forcing
-    # prediction = FALSE unconditionally (which would drop PI output for
-    # random/both users), (2) adding a dedicated trim-and-fill prediction
-    # toggle (overengineering for a rarely reported interval on imputed
-    # studies), or (3) enabling the main Prediction interval option under
-    # model == "common" (which would contradict a common-only main analysis or
-    # leave a main-section toggle visibly doing nothing to the main output).
-    prediction = self$model$prediction &&
-      options$trimFillPoolingModel %in% c("both", "random")
-  )
-
   # Cache for next cycle
-  self$results$trimFillText$setState(tf_model)
-  tf_model
+  cacheModel(
+    self$results$trimFillText,
+    meta::trimfill(
+      self$model,
+      left = side,
+      type = options$trimFillEstimator,
+      ma.common = options$trimFillIterationModel == "common",
+      common = options$trimFillPoolingModel %in% c("both", "common"),
+      random = options$trimFillPoolingModel %in% c("both", "random"),
+      # meta::trimfill() inherits prediction = x$prediction from the base model
+      # (meta/R/trimfill.R:182). Guard it on trimFillPoolingModel so a
+      # common-effect-only trim-and-fill pooling model never prints a
+      # random-effects prediction interval when the main model has prediction
+      # enabled. Known trade-off: when the main model is common-only,
+      # self$model$prediction is forced FALSE, so trim-and-fill cannot display a
+      # prediction interval even if its own pooling model includes random
+      # effects. We accept this minor limitation rather than (1) forcing
+      # prediction = FALSE unconditionally (which would drop PI output for
+      # random/both users), (2) adding a dedicated trim-and-fill prediction
+      # toggle (overengineering for a rarely reported interval on imputed
+      # studies), or (3) enabling the main Prediction interval option under
+      # model == "common" (which would contradict a common-only main analysis or
+      # leave a main-section toggle visibly doing nothing to the main output).
+      prediction = self$model$prediction &&
+        options$trimFillPoolingModel %in% c("both", "random")
+    )
+  )
 }
 
 
 #' Populate the Asymmetry Test Summary
 #'
-#' Called from `.run()` after `hasRequiredVars()` has passed.
-#' Guards: skips when hidden, already filled (clearWith cache hit),
-#' or model is NULL. We use the NULL check of the model here across our
-#' module mainly as a proxy that required variables are available, which
-#' we already verified in `.run()` before reaching this line. Although
-#' redundant, we keep it for clarity.
-#' Runs `meta::metabias()` and renders the output as HTML. Handles
+#' Runs `meta::metabias()` and renders the output as HTML, including
 #' Pustejovsky/SMD and Deeks/DOR validation.
+#'
+#' Called from `.run()` after `hasRequiredVars()` has passed. Skips when
+#' hidden or already filled (`clearWith` cache hit). When the model is `NULL`,
+#' writes a title-only placeholder so stale HTML from an earlier run is
+#' cleared.
 #'
 #' @param self The jamovi `self` object.
 #' @return `NULL` invisibly. Called for side effects.
@@ -79,7 +78,13 @@ populateAsymmetryTestText <- function(self) {
   options <- self$options
   methodBias <- options$asymmetryMethod
 
-  if (!textResult$visible || textResult$isFilled() || is.null(self$model)) {
+  if (!textResult$visible || textResult$isFilled()) {
+    return(invisible(NULL))
+  }
+
+  model <- self$model
+  if (is.null(model)) {
+    textResult$setContent(asHtml(title = getAsymmetryTestTitle(methodBias)))
     return(invisible(NULL))
   }
 
@@ -95,23 +100,25 @@ populateAsymmetryTestText <- function(self) {
     )
   }
 
-  # Run metabias — subgroup constraint is handled internally by meta,
-  # which returns a warning (not an error), so we capture it cleanly
-  args <- list(x = self$model, k.min = 3)
+  # Wrap both meta::metabias() and print(biasResult) in collectNotices()
+  # because some warnings (e.g., k < 3) are emitted when printing rather than
+  # during meta::metabias(). Cache notices via cacheNotices() in
+  # `asymmetryTestText$state` (synchronized with its existing clearWith).
+  args <- list(x = model, k.min = 3)
   if (methodBias != "auto") {
     args$method.bias <- methodBias
   }
-  biasResult <- do.call(meta::metabias, args)
+  collected <- collectNotices({
+    biasResult <- do.call(meta::metabias, args)
 
-  title <- getAsymmetryTestTitle(
-    if (length(biasResult$method.bias) == 1) {
-      biasResult$method.bias
-    } else {
-      methodBias
-    }
-  )
+    title <- getAsymmetryTestTitle(
+      if (length(biasResult$method.bias) == 1) {
+        biasResult$method.bias
+      } else {
+        methodBias
+      }
+    )
 
-  textResult$setContent(
     asHtml(
       print(biasResult),
       title = title,
@@ -127,7 +134,10 @@ populateAsymmetryTestText <- function(self) {
         out
       }
     )
-  )
+  })
+
+  cacheNotices(textResult, collected$notices)
+  textResult$setContent(collected$value)
 
   invisible(NULL)
 }
@@ -136,27 +146,27 @@ populateAsymmetryTestText <- function(self) {
 #' Populate the Trim-and-Fill Analysis Summary
 #'
 #' Called from `.run()` after `hasRequiredVars()` has passed.
-#' Guards: skips when hidden, already filled, or model is NULL.
-#' Renders the rich summary of the trim-and-fill model as HTML.
+#' Skips when hidden or already filled (`clearWith` cache hit). When the
+#' trim-and-fill model is `NULL` (for example, `k <= 2`), writes a title-only
+#' placeholder so stale HTML from an earlier run is cleared.
 #'
 #' @param self The jamovi `self` object.
 #' @return `NULL` invisibly. Called for side effects.
 #' @noRd
 populateTrimFillText <- function(self) {
   textResult <- self$results$trimFillText
-
-  if (
-    !textResult$visible || textResult$isFilled() || is.null(self$trimFillModel)
-  ) {
+  if (!textResult$visible || textResult$isFilled()) {
     return(invisible(NULL))
   }
 
-  textResult$setContent(
-    asHtml(
-      summary(self$trimFillModel),
-      title = "Trim-and-Fill Analysis Summary"
-    )
-  )
+  title <- "Trim-and-Fill Analysis Summary"
+  model <- self$trimFillModel
+  if (is.null(model)) {
+    textResult$setContent(asHtml(title = title))
+    return(invisible(NULL))
+  }
+
+  textResult$setContent(asHtml(summary(model), title = title))
 
   invisible(NULL)
 }
@@ -164,26 +174,39 @@ populateTrimFillText <- function(self) {
 
 #' Populate the LFK Index Summary
 #'
-#' Called from `.run()` after `hasRequiredVars()` has passed.
-#' Guards: skips when hidden, already filled, or model is NULL.
 #' Runs `metasens::lfkindex()` and renders the output as HTML.
+#'
+#' Called from `.run()` after `hasRequiredVars()` has passed. Skips when
+#' hidden or already filled (`clearWith` cache hit). When the model is `NULL`,
+#' writes a title-only placeholder so stale HTML from an earlier run is
+#' cleared.
 #'
 #' @param self The jamovi `self` object.
 #' @return `NULL` invisibly. Called for side effects.
 #' @noRd
 populateLfkIndexText <- function(self) {
   textResult <- self$results$lfkIndexText
-
-  if (!textResult$visible || textResult$isFilled() || is.null(self$model)) {
+  if (!textResult$visible || textResult$isFilled()) {
     return(invisible(NULL))
   }
 
-  lfk <- metasens::lfkindex(self$model)
+  title <- "LFK Index"
+  model <- self$model
+  if (is.null(model)) {
+    textResult$setContent(asHtml(title = title))
+    return(invisible(NULL))
+  }
+
+  # Collect any notices from metasens::lfkindex() (e.g., warnings for dropped
+  # missing observations) and cache them via cacheNotices() in
+  # `lfkIndexText$state` (synchronized with its existing clearWith).
+  collected <- collectNotices(metasens::lfkindex(model))
+  cacheNotices(textResult, collected$notices)
 
   textResult$setContent(
     asHtml(
-      print(lfk),
-      title = "LFK Index",
+      print(collected$value),
+      title = title,
       modifier = function(out) {
         if (length(out) > 0 && trimws(out[1]) == "LFK index test") {
           out[-c(1, 2)]

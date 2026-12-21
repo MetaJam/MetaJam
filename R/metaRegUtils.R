@@ -167,10 +167,12 @@ computeMetaRegModels <- function(self) {
 
     group <- modelsArray$get(key = i)
 
-    # Cross-cycle cache (restored via clearWith)
+    # Cross-cycle cache (restored via clearWith). Use [i] <- list(...) rather
+    # than [[i]] <- so a NULL cached value preserves slot i instead of deleting
+    # it and shifting subsequent models.
     cached <- group$metaRegText$state
     if (!is.null(cached)) {
-      models[[i]] <- cached
+      models[i] <- list(cached$value)
       next
     }
 
@@ -241,34 +243,42 @@ computeMetaRegModels <- function(self) {
     composed <- jmvcore::composeTerms(termsB64)
     formula <- stats::as.formula(paste("~", paste(composed, collapse = " + ")))
 
-    models[[i]] <- decodeB64Conditions(
-      meta::metareg(
-        model,
-        formula,
-        intercept = options$metaRegIntercept
-      ),
-      b64Map
+    # Cache for next cycle. Use [i] <- list(...) so a NULL value preserves
+    # slot i instead of deleting it.
+    models[i] <- list(
+      cacheModel(cacheElement, {
+        metaRegModel <- decodeB64Conditions(
+          meta::metareg(
+            model,
+            formula,
+            intercept = options$metaRegIntercept
+          ),
+          b64Map
+        )
+
+        if (!is.null(metaRegModel)) {
+          metaRegModel$.metajam <- list(b64Map = b64Map)
+
+          # meta::metareg is an S3 generic. R's S3 dispatch injects the local
+          # execution environment (which in Jamovi contains the heavy R6 `self`
+          # wrapper) into the formula as `.GenericCallEnv`. This causes the
+          # Jamovi `self` object to be serialized alongside the model, massively
+          # bloating the save state. We sever this link by zeroing out the
+          # formula environments.
+          if (!is.null(metaRegModel$formula.mods)) {
+            environment(metaRegModel$formula.mods) <- baseenv()
+          }
+          if (!is.null(metaRegModel$.meta$formula)) {
+            environment(metaRegModel$.meta$formula) <- baseenv()
+          }
+          # Prevent future do.call() paths from caching the full source model in
+          # the call.
+          metaRegModel$.meta$call <- NULL
+        }
+
+        metaRegModel
+      })
     )
-
-    models[[i]]$.metajam <- list(b64Map = b64Map)
-
-    # meta::metareg is an S3 generic. R's S3 dispatch injects the local
-    # execution environment (which in Jamovi contains the heavy R6 `self`
-    # wrapper) into the formula as `.GenericCallEnv`. This causes the Jamovi
-    # `self` object to be serialized alongside the model, massively bloating the
-    # save state. We sever this link by zeroing out the formula environments.
-    if (!is.null(models[[i]]$formula.mods)) {
-      environment(models[[i]]$formula.mods) <- baseenv()
-    }
-    if (!is.null(models[[i]]$.meta$formula)) {
-      environment(models[[i]]$.meta$formula) <- baseenv()
-    }
-    # Prevent future do.call() paths from caching the full source model in the
-    # call.
-    models[[i]]$.meta$call <- NULL
-
-    # Cache for next cycle
-    cacheElement$setState(models[[i]])
   }
 
   models
@@ -278,10 +288,10 @@ computeMetaRegModels <- function(self) {
 #' Populate Meta-Regression Text for All Models
 #'
 #' Called from `.run()` after `hasRequiredVars()` has passed.
-#' Guards per block: skips when hidden, already filled (clearWith
-#' cache hit), or block model is NULL. Unlike other populate
-#' functions, the NULL check here is NOT redundant — it handles
-#' empty blocks where the user has not added any terms yet.
+#' Skips hidden or already-filled blocks (such as `clearWith` cache hits or
+#' empty-block placeholders created in `.init()`). When a block model is
+#' `NULL`, writes a title-only placeholder so stale HTML from an earlier run
+#' is cleared.
 #'
 #' @param self The jamovi `self` object.
 #' @return `NULL` invisibly. Called for side effects.
@@ -289,6 +299,7 @@ computeMetaRegModels <- function(self) {
 populateMetaRegTexts <- function(self) {
   modelsArray <- self$results$metaRegModels
   options <- self$options
+  title <- "Model Summary"
 
   for (i in seq_along(options$metaRegBlocks)) {
     textResult <- modelsArray$get(key = i)$metaRegText
@@ -299,6 +310,7 @@ populateMetaRegTexts <- function(self) {
 
     metaRegModel <- self$metaRegModels[[i]]
     if (is.null(metaRegModel)) {
+      textResult$setContent(asHtml(title = title))
       next
     }
 
@@ -328,7 +340,7 @@ populateMetaRegTexts <- function(self) {
           scaleLabel,
           "scale."
         ),
-        title = "Model Summary"
+        title = title
       )
     )
   }
