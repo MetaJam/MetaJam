@@ -248,12 +248,12 @@ computeMetaRegModels <- function(self) {
     models[i] <- list(
       cacheModel(cacheElement, {
         metaRegModel <- decodeB64Conditions(
+          b64Map,
           meta::metareg(
             model,
             formula,
             intercept = options$metaRegIntercept
-          ),
-          b64Map
+          )
         )
 
         if (!is.null(metaRegModel)) {
@@ -453,7 +453,7 @@ renderBubblePlot <- function(self, key, covariate) {
     args$ref <- NA_real_
   }
 
-  decodeB64Conditions(do.call(meta::bubble, args), b64Map)
+  decodeB64Conditions(b64Map, do.call(meta::bubble, args))
 
   TRUE
 }

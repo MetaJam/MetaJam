@@ -52,11 +52,11 @@ decodeB64 <- function(text, b64Map) {
 #' B64 condition is muffled. Errors are decoded and rethrown so jamovi displays
 #' original variable names.
 #'
-#' @param expr Expression to evaluate
 #' @param b64Map Named character vector from `buildB64Map()`
+#' @param expr Expression to evaluate
 #' @return The value of `expr`
 #' @noRd
-decodeB64Conditions <- function(expr, b64Map) {
+decodeB64Conditions <- function(b64Map, expr) {
   tryCatch(
     withCallingHandlers(
       expr,
@@ -77,8 +77,24 @@ decodeB64Conditions <- function(expr, b64Map) {
       }
     ),
     error = function(e) {
-      e$message <- decodeB64(conditionMessage(e), b64Map)
-      stop(e)
+      decodedMessage <- decodeB64(conditionMessage(e), b64Map)
+
+      # Base R stop() and jmvcore::reject() produce plain simpleError objects
+      # whose full text lives in e$message; editing e$message in place keeps
+      # extra fields such as jmvcore::reject()'s $code and original e$call.
+      if (inherits(e, "simpleError")) {
+        e$message <- decodedMessage
+        stop(e)
+      }
+
+      # Non-simpleError classes (e.g., rlang/cli errors storing bullet lines in
+      # e$body, or other custom S3 errors with custom conditionMessage()
+      # methods) cannot be safely edited via e$message alone—keeping e$body
+      # would duplicate bullets and leak raw B64 tokens in R and jamovi
+      # Developer Mode. Build a plain simpleError holding the full decoded
+      # conditionMessage() (which jmvcore's extractErrorMessage() reads from
+      # $message) while preserving the original conditionCall(e).
+      stop(simpleError(decodedMessage, call = conditionCall(e)))
     }
   )
 }
