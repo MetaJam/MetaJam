@@ -219,7 +219,6 @@ computeMetaRegModels <- function(self) {
   # names safely and user columns cannot collide with meta's internal
   # dot-prefixed columns.
   moderators <- c(options$metaRegCovs, options$metaRegFactors)
-  b64Map <- buildB64Map(moderators)
 
   data[options$metaRegCovs] <- lapply(
     data[options$metaRegCovs],
@@ -239,6 +238,7 @@ computeMetaRegModels <- function(self) {
     validateFactorPolynomials(terms, options$metaRegFactors)
     cacheElement <- modelsArray$get(key = i)$metaRegText
 
+    b64Map <- buildB64Map(unique(unlist(terms, use.names = FALSE)))
     termsB64 <- lapply(terms, jmvcore::toB64)
     composed <- jmvcore::composeTerms(termsB64)
     formula <- stats::as.formula(paste("~", paste(composed, collapse = " + ")))
@@ -257,8 +257,6 @@ computeMetaRegModels <- function(self) {
         )
 
         if (!is.null(metaRegModel)) {
-          metaRegModel$.metajam <- list(b64Map = b64Map)
-
           # meta::metareg is an S3 generic. R's S3 dispatch injects the local
           # execution environment (which in Jamovi contains the heavy R6 `self`
           # wrapper) into the formula as `.GenericCallEnv`. This causes the
@@ -315,7 +313,9 @@ populateMetaRegTexts <- function(self) {
     }
 
     scaleLabel <- getMetaRegScaleLabel(metaRegModel)
-    b64Map <- metaRegModel$.metajam$b64Map
+    b64Map <- buildB64Map(
+      unique(unlist(options$metaRegBlocks[[i]], use.names = FALSE))
+    )
 
     # metafor's print methods build the "Model Results" table from
     # rownames(x$beta) before fixed-width printing. Decode these names before
@@ -381,7 +381,8 @@ renderBubblePlot <- function(self, key, covariate) {
     return(FALSE)
   }
 
-  b64Map <- metaRegModel$.metajam$b64Map
+  terms <- options$metaRegBlocks[[key]]
+  b64Map <- buildB64Map(unique(unlist(terms, use.names = FALSE)))
 
   args <- list(
     x = metaRegModel,
@@ -438,7 +439,7 @@ renderBubblePlot <- function(self, key, covariate) {
   if (options$bubbleRegline) {
     polyPred <- buildBubblePolynomialPred(
       metaRegModel = metaRegModel,
-      terms = options$metaRegBlocks[[key]],
+      terms = terms,
       covariate = covariate
     )
     if (!is.null(polyPred)) {
