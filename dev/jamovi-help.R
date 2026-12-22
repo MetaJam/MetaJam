@@ -4,7 +4,12 @@ devtools::document()
 
 # Install in jamovi or R
 jmvtools::install()
-devtools::install()
+install.packages(
+  ".",
+  repos = NULL,
+  type = "source",
+  INSTALL_opts = c("--preclean", "--no-multiarch", "--with-keep.source")
+)
 
 # Code style
 system2("air", c("format", "R", "tests"))
