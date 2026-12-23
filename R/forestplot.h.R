@@ -22,7 +22,19 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             effectHeader = "Effect Size",
             ciHeader = "95% CI",
             ciBrackets = "round",
-            ciSeparator = "comma", ...) {
+            ciSeparator = "comma",
+            xScale = "linear",
+            refLineEnabled = TRUE,
+            refLine = 0,
+            xlimCustom = FALSE,
+            xlimLower = 0.1,
+            xlimUpper = 10,
+            ticksCustom = FALSE,
+            ticks = "0.5, 1, 2",
+            labelTop = "",
+            labelBottom = "",
+            labelLeft = "",
+            labelRight = "", ...) {
 
             super$initialize(
                 package="MetaJam",
@@ -145,6 +157,57 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "enDash",
                     "to"),
                 default="comma")
+            private$..xScale <- jmvcore::OptionList$new(
+                "xScale",
+                xScale,
+                options=list(
+                    "linear",
+                    "log"),
+                default="linear")
+            private$..refLineEnabled <- jmvcore::OptionBool$new(
+                "refLineEnabled",
+                refLineEnabled,
+                default=TRUE)
+            private$..refLine <- jmvcore::OptionNumber$new(
+                "refLine",
+                refLine,
+                default=0)
+            private$..xlimCustom <- jmvcore::OptionBool$new(
+                "xlimCustom",
+                xlimCustom,
+                default=FALSE)
+            private$..xlimLower <- jmvcore::OptionNumber$new(
+                "xlimLower",
+                xlimLower,
+                default=0.1)
+            private$..xlimUpper <- jmvcore::OptionNumber$new(
+                "xlimUpper",
+                xlimUpper,
+                default=10)
+            private$..ticksCustom <- jmvcore::OptionBool$new(
+                "ticksCustom",
+                ticksCustom,
+                default=FALSE)
+            private$..ticks <- jmvcore::OptionString$new(
+                "ticks",
+                ticks,
+                default="0.5, 1, 2")
+            private$..labelTop <- jmvcore::OptionString$new(
+                "labelTop",
+                labelTop,
+                default="")
+            private$..labelBottom <- jmvcore::OptionString$new(
+                "labelBottom",
+                labelBottom,
+                default="")
+            private$..labelLeft <- jmvcore::OptionString$new(
+                "labelLeft",
+                labelLeft,
+                default="")
+            private$..labelRight <- jmvcore::OptionString$new(
+                "labelRight",
+                labelRight,
+                default="")
 
             self$.addOption(private$..rowLabel)
             self$.addOption(private$..rowType)
@@ -163,6 +226,18 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..ciHeader)
             self$.addOption(private$..ciBrackets)
             self$.addOption(private$..ciSeparator)
+            self$.addOption(private$..xScale)
+            self$.addOption(private$..refLineEnabled)
+            self$.addOption(private$..refLine)
+            self$.addOption(private$..xlimCustom)
+            self$.addOption(private$..xlimLower)
+            self$.addOption(private$..xlimUpper)
+            self$.addOption(private$..ticksCustom)
+            self$.addOption(private$..ticks)
+            self$.addOption(private$..labelTop)
+            self$.addOption(private$..labelBottom)
+            self$.addOption(private$..labelLeft)
+            self$.addOption(private$..labelRight)
         }),
     active = list(
         rowLabel = function() private$..rowLabel$value,
@@ -181,7 +256,19 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         effectHeader = function() private$..effectHeader$value,
         ciHeader = function() private$..ciHeader$value,
         ciBrackets = function() private$..ciBrackets$value,
-        ciSeparator = function() private$..ciSeparator$value),
+        ciSeparator = function() private$..ciSeparator$value,
+        xScale = function() private$..xScale$value,
+        refLineEnabled = function() private$..refLineEnabled$value,
+        refLine = function() private$..refLine$value,
+        xlimCustom = function() private$..xlimCustom$value,
+        xlimLower = function() private$..xlimLower$value,
+        xlimUpper = function() private$..xlimUpper$value,
+        ticksCustom = function() private$..ticksCustom$value,
+        ticks = function() private$..ticks$value,
+        labelTop = function() private$..labelTop$value,
+        labelBottom = function() private$..labelBottom$value,
+        labelLeft = function() private$..labelLeft$value,
+        labelRight = function() private$..labelRight$value),
     private = list(
         ..rowLabel = NA,
         ..rowType = NA,
@@ -199,7 +286,19 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..effectHeader = NA,
         ..ciHeader = NA,
         ..ciBrackets = NA,
-        ..ciSeparator = NA)
+        ..ciSeparator = NA,
+        ..xScale = NA,
+        ..refLineEnabled = NA,
+        ..refLine = NA,
+        ..xlimCustom = NA,
+        ..xlimLower = NA,
+        ..xlimUpper = NA,
+        ..ticksCustom = NA,
+        ..ticks = NA,
+        ..labelTop = NA,
+        ..labelBottom = NA,
+        ..labelLeft = NA,
+        ..labelRight = NA)
 )
 
 forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
@@ -221,7 +320,7 @@ forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 name="help",
                 visible="(help)",
                 clearWith=list(),
-                content="<h2>Help</h2>\n<p>\n  To create a forest plot, add <strong>Effect Size</strong>,\n  <strong>Lower Confidence Limit</strong>, and\n  <strong>Upper Confidence Limit</strong>. All other variables are\n  optional.\n</p>\n\n<h3>Row Type</h3>\n<p>Use <strong>Row Type</strong> to style rows in the forest plot:</p>\n<ul>\n  <li><strong>\"heading\"</strong>: Bolds the Row Label.</li>\n  <li><strong>\"item\"</strong>: Indents the Row Label.</li>\n  <li>\n    <strong>\"summary\"</strong>: Bolds the entire row and draws a diamond\n    instead of a square.\n  </li>\n  <li>\n    <strong>Leave the cell blank</strong>: Applies no special styling to\n    that row.\n  </li>\n</ul>\n<p>\n  To make data entry easier, capitalization does not matter for these\n  values, and shortened forms are accepted (for example, \"HEADING\",\n  \"head\", or \"h\" all match \"heading\").\n</p>\n\n<h3>Customization</h3>\n<p>\n  Customization options are intentionally limited to keep the interface\n  simple. If you need additional edits (such as bolding significant\n  p-values or adding footnotes), right-click the plot, choose\n  <strong>Image</strong> &rarr; <strong>Export</strong>, and save it as\n  a <strong>PowerPoint Slide (.pptx)</strong>. The exported plot is\n  editable in PowerPoint.\n</p>\n"))
+                content="<h2>Help</h2>\n<p>\n  To create a forest plot, add <strong>Effect Size</strong>,\n  <strong>Lower Confidence Limit</strong>, and\n  <strong>Upper Confidence Limit</strong>. All other variables are\n  optional.\n</p>\n\n<h3>Row Type</h3>\n<p>Use <strong>Row Type</strong> to style rows in the forest plot:</p>\n<ul>\n  <li><strong>\"heading\"</strong>: Bolds the Row Label.</li>\n  <li><strong>\"item\"</strong>: Indents the Row Label.</li>\n  <li>\n    <strong>\"summary\"</strong>: Bolds the entire row and draws a diamond\n    instead of a square.\n  </li>\n  <li>\n    <strong>Leave the cell blank</strong>: Applies no special styling to\n    that row.\n  </li>\n</ul>\n<p>\n  To make data entry easier, capitalization does not matter for these\n  values, and shortened forms are accepted (for example, \"HEADING\",\n  \"head\", or \"h\" all match \"heading\").\n</p>\n\n<h3>X-Axis</h3>\n<p>\n  By default, the x-axis uses a linear scale with a reference line at 0,\n  which you can adjust under <strong>X-Axis</strong>. For ratios (such as\n  OR, RR, or HR), switch <strong>Scale</strong> to\n  <strong>Logarithmic</strong> and update <strong>Reference line</strong>,\n  usually to 1. If there is no null value (as is often the case with\n  prevalence), uncheck <strong>Reference line</strong>.\n</p>\n\n<h3>Customization</h3>\n<p>\n  Customization options are intentionally limited to keep the interface\n  simple. If you need additional edits (such as bolding significant\n  p-values or adding footnotes), right-click the plot, choose\n  <strong>Image</strong> &rarr; <strong>Export</strong>, and save it as\n  a <strong>PowerPoint Slide (.pptx)</strong>. The exported plot is\n  editable in PowerPoint.\n</p>\n"))
             self$add(R6::R6Class(
                 inherit = jmvcore::Group,
                 active = list(),
@@ -255,7 +354,19 @@ forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "effectHeader",
                     "ciHeader",
                     "ciBrackets",
-                    "ciSeparator"),
+                    "ciSeparator",
+                    "xScale",
+                    "refLineEnabled",
+                    "refLine",
+                    "xlimCustom",
+                    "xlimLower",
+                    "xlimUpper",
+                    "ticksCustom",
+                    "ticks",
+                    "labelTop",
+                    "labelBottom",
+                    "labelLeft",
+                    "labelRight"),
                 refs=list(
                     "MetaJam",
                     "forestploter")))}))
@@ -302,6 +413,18 @@ forestPlotBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param ciHeader .
 #' @param ciBrackets .
 #' @param ciSeparator .
+#' @param xScale .
+#' @param refLineEnabled .
+#' @param refLine .
+#' @param xlimCustom .
+#' @param xlimLower .
+#' @param xlimUpper .
+#' @param ticksCustom .
+#' @param ticks .
+#' @param labelTop .
+#' @param labelBottom .
+#' @param labelLeft .
+#' @param labelRight .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$help} \tab \tab \tab \tab \tab a html \cr
@@ -327,7 +450,19 @@ forestPlot <- function(
     effectHeader = "Effect Size",
     ciHeader = "95% CI",
     ciBrackets = "round",
-    ciSeparator = "comma") {
+    ciSeparator = "comma",
+    xScale = "linear",
+    refLineEnabled = TRUE,
+    refLine = 0,
+    xlimCustom = FALSE,
+    xlimLower = 0.1,
+    xlimUpper = 10,
+    ticksCustom = FALSE,
+    ticks = "0.5, 1, 2",
+    labelTop = "",
+    labelBottom = "",
+    labelLeft = "",
+    labelRight = "") {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
         stop("forestPlot requires jmvcore to be installed (restart may be required)")
@@ -371,7 +506,19 @@ forestPlot <- function(
         effectHeader = effectHeader,
         ciHeader = ciHeader,
         ciBrackets = ciBrackets,
-        ciSeparator = ciSeparator)
+        ciSeparator = ciSeparator,
+        xScale = xScale,
+        refLineEnabled = refLineEnabled,
+        refLine = refLine,
+        xlimCustom = xlimCustom,
+        xlimLower = xlimLower,
+        xlimUpper = xlimUpper,
+        ticksCustom = ticksCustom,
+        ticks = ticks,
+        labelTop = labelTop,
+        labelBottom = labelBottom,
+        labelLeft = labelLeft,
+        labelRight = labelRight)
 
     analysis <- forestPlotClass$new(
         options = options,

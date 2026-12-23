@@ -42,7 +42,7 @@ Imports:
 Suggests:
     testthat (>= 3.0.0)
 Remotes: 
-    adayim/forestploter@0e04d9dc911867328ab4271f2a69119df4d65565,
+    NourEdinDarwish/forestploter@cb2a4ce7fb736288c1c013dae61a27d9b7d7e655,
     guido-s/metabook@a6ed112037848941c4b27071a12c4165af6edffd,
     guido-s/meta@511866d7ed541dab8959c3920e1bcd1cc76ad2cc,
     wviechtb/metafor@1c2255525ce10193aadc367921c207d7d25f4b21,

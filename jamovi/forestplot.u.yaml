@@ -112,3 +112,92 @@ children:
           - type: ComboBox
             name: ciSeparator
             enable: (effectCi)
+
+  - type: CollapseBox
+    label: X-Axis
+    collapsed: true
+    stretchFactor: 1
+    children:
+      - type: LayoutBox
+        children:
+          - type: ComboBox
+            name: xScale
+      - type: LayoutBox
+        children:
+          - type: CheckBox
+            name: refLineEnabled
+            cell:
+              row: 0
+              column: 0
+          - type: TextBox
+            name: refLine
+            format: number
+            width: normal
+            enable: (refLineEnabled)
+            suggestedValues:
+              - 0
+              - 1
+            cell:
+              row: 0
+              column: 1
+      - type: CheckBox
+        name: xlimCustom
+        children:
+          - type: LayoutBox
+            children:
+              - type: TextBox
+                name: xlimLower
+                format: number
+                enable: (xlimCustom)
+                cell:
+                  row: 0
+                  column: 0
+              - type: TextBox
+                name: xlimUpper
+                format: number
+                enable: (xlimCustom)
+                cell:
+                  row: 0
+                  column: 1
+      - type: LayoutBox
+        children:
+          - type: CheckBox
+            name: ticksCustom
+            cell:
+              row: 0
+              column: 0
+          - type: TextBox
+            name: ticks
+            format: string
+            width: largest
+            enable: (ticksCustom)
+            cell:
+              row: 0
+              column: 1
+      - type: Label
+        label: Labels
+        children:
+          - type: TextBox
+            name: labelTop
+            format: string
+            width: largest
+          - type: TextBox
+            name: labelBottom
+            format: string
+            width: largest
+          - type: TextBox
+            name: labelLeft
+            format: string
+            width: largest
+            enable: (refLineEnabled)
+            suggestedValues:
+              - Favours Experimental
+              - Favours Control
+          - type: TextBox
+            name: labelRight
+            format: string
+            width: largest
+            enable: (refLineEnabled)
+            suggestedValues:
+              - Favours Experimental
+              - Favours Control

@@ -115,8 +115,8 @@ forestPlotClass <- R6::R6Class(
       # Preserve row-label text and left alignment, regardless of storage type.
       if (!is.null(self$options$rowLabel)) {
         column <- data[[self$options$rowLabel]]
-        displayColumns[[1L]] <- ifelse(is.na(column), "", as.character(column))
-        alignment[1L] <- 0
+        displayColumns[[1]] <- ifelse(is.na(column), "", as.character(column))
+        alignment[1] <- 0
       }
 
       # Format effect size and CI columns --------------------------------------
@@ -164,14 +164,14 @@ forestPlotClass <- R6::R6Class(
           effectCiColumns <- list(ifelse(
             ciMissing,
             effectText,
-            paste0(effectText, " ", brackets[1L], ciText, brackets[2L])
+            paste0(effectText, " ", brackets[1], ciText, brackets[2])
           ))
           effectCiHeaders <- paste0(
             self$options$effectHeader,
             " ",
-            brackets[1L],
+            brackets[1],
             self$options$ciHeader,
-            brackets[2L]
+            brackets[2]
           )
           # Center the effect size and CI together as one compound value.
           effectCiAlignment <- 0.5
@@ -216,10 +216,10 @@ forestPlotClass <- R6::R6Class(
         rightColumns
       )
       plotData <- as.data.frame(plotColumns)
-      names(plotData) <- c(leftHeaders, " ", rightHeaders)
-      # Center the plotting column so any future heading sits over the middle
-      # of the forest plot area. Body cells contain only spaces; this text
-      # alignment does not affect the positions of CI lines or markers.
+      names(plotData) <- c(leftHeaders, self$options$labelTop, rightHeaders)
+      # Center the plotting column so the optional top label sits over the
+      # middle of the forest plot area. Body cells contain only spaces; this
+      # text alignment does not affect the positions of CI lines or markers.
       alignment <- c(leftAlignment, 0.5, rightAlignment)
 
       # Apply row styling ------------------------------------------------------
@@ -253,15 +253,56 @@ forestPlotClass <- R6::R6Class(
       # This produces the vector gridExtra needs to reconstruct the intended
       # cell formatting. Store this vector in state for measurement and drawing.
       # Source: gridExtra R/tableGrob.r, gtable_table().
-      fontface <- matrix(1L, nrow = nrow(plotData), ncol = ncol(plotData))
-      fontface[isSummary, ] <- 2L
+      fontface <- matrix(1, nrow = nrow(plotData), ncol = ncol(plotData))
+      fontface[isSummary, ] <- 2
       if (!is.null(self$options$rowLabel)) {
-        fontface[rowTypes == "heading", 1L] <- 2L
+        fontface[rowTypes == "heading", 1] <- 2
         itemRows <- rowTypes == "item"
-        plotData[[1L]][itemRows] <- paste0(
-          strrep(" ", 4L),
-          plotData[[1L]][itemRows]
+        plotData[[1]][itemRows] <- paste0(
+          strrep(" ", 4),
+          plotData[[1]][itemRows]
         )
+      }
+
+      # Prepare x-axis settings ------------------------------------------------
+
+      # Map the UI scale ("linear" or "log") to forestploter's x_trans values
+      # ("none" or "log10"). forestploter offers three log transforms ("log",
+      # "log2", and "log10"); all three place points and CIs at the same
+      # positions, and the base only controls automatic tick placement, where
+      # "log10" produces standard decimal ticks (such as 0.1, 0.5, 1, 2, 10).
+      xTrans <- if (self$options$xScale == "log") "log10" else "none"
+      refLine <- if (self$options$refLineEnabled) self$options$refLine else NA
+      xlim <- if (self$options$xlimCustom) {
+        c(self$options$xlimLower, self$options$xlimUpper)
+      } else {
+        NULL
+      }
+      ticks <- if (self$options$ticksCustom) {
+        private$.parseTicks(self$options$ticks)
+      } else {
+        NULL
+      }
+
+      # Map jamovi's empty string ("") to NULL so forestploter omits the bottom
+      # label instead of reserving blank space below the axis.
+      xlab <- if (nzchar(self$options$labelBottom)) {
+        self$options$labelBottom
+      } else {
+        NULL
+      }
+
+      # Map empty jamovi strings ("") to NULL so forestploter omits the arrows
+      # instead of drawing blank arrows for c("", ""). Arrows anchor to the
+      # reference line and require a length-2 vector (left, right), so omit them
+      # when the reference line is disabled and pass both sides when either is
+      # set.
+      arrow <- NULL
+      if (
+        self$options$refLineEnabled &&
+          (nzchar(self$options$labelLeft) || nzchar(self$options$labelRight))
+      ) {
+        arrow <- c(self$options$labelLeft, self$options$labelRight)
       }
 
       # Prepare plot state and dimensions --------------------------------------
@@ -276,10 +317,16 @@ forestPlotClass <- R6::R6Class(
         upper = upper,
         weight = weight,
         # Locate the plotting column after inserting generated columns.
-        ci_column = length(leftColumns) + 1L,
+        ci_column = length(leftColumns) + 1,
         is_summary = isSummary,
         fontface = as.vector(fontface),
-        alignment = alignment
+        alignment = alignment,
+        x_trans = xTrans,
+        ref_line = refLine,
+        xlim = xlim,
+        ticks_at = ticks,
+        xlab = xlab,
+        arrow = arrow
       )
 
       # Measure the plot dimensions.
@@ -409,7 +456,12 @@ forestPlotClass <- R6::R6Class(
       # npc and mm components, ready to pass to the cell's text grob.
       # Sources: gridExtra gtable_table(); base as.data.frame.default()
       # and as.data.frame.AsIs().
+      #
+      # Center the bottom x-axis label under the axis midpoint instead of
+      # forestploter's default "refline" alignment, which shifts the label
+      # off-center when the reference line is not near the middle of the range.
       style <- forestploter::forest_style(
+        xlab_adjust = "center",
         core = list(
           padding = grid::unit(c(horizontalPadding, 3), "mm"),
           fg_params = list(
@@ -458,10 +510,37 @@ forestPlotClass <- R6::R6Class(
         lower = lower,
         upper = upper,
         sizes = if (is.null(state$weight)) 0.8 else state$weight,
+        ref_line = state$ref_line,
         ci_column = state$ci_column,
         is_summary = state$is_summary,
         style = style
       )
+
+      # Work around forestploter's automatic ticks_digits bug
+      # (adayim/forestploter#91), which over-rounds wide log10 axes (e.g.
+      # 0.01-100 -> 0, 0, 1, 10, 100) and narrow linear axes (e.g. 0.2-0.3 ->
+      # 0.2, 0.2, 0.2, 0.3, 0.3, 0.3). Integer 6L tells forestploter to drop
+      # trailing zeros while keeping up to 6 decimal places (avoiding
+      # floating-point noise on large log10 ticks).
+      # Once #91 is fixed upstream, remove ticks_digits = 6L and restore the
+      # conditional guard so set_xaxis() is skipped when all axis settings are
+      # at their defaults (state$x_trans != "none" || !is.null(state$xlim) ||
+      # !is.null(state$ticks_at)).
+      plot <- forestploter::set_xaxis(
+        plot,
+        xlim = state$xlim,
+        ticks_at = state$ticks_at,
+        ticks_digits = 6L,
+        x_trans = state$x_trans
+      )
+
+      if (!is.null(state$xlab) || !is.null(state$arrow)) {
+        plot <- forestploter::set_labs(
+          plot,
+          xlab = state$xlab,
+          arrow = state$arrow
+        )
+      }
 
       # Read the supplied values as weights, rather than raw marker sizes.
       # "proportional" scaling follows meta's largest-weight normalization:
@@ -514,10 +593,10 @@ forestPlotClass <- R6::R6Class(
         # conventional two-decimal table format. The 1e-8 tolerance (around
         # sqrt(.Machine$double.eps)) ignores binary floating-point noise when
         # choosing digits, while formatC below formats the original values.
-        maxDigits <- 4L
+        maxDigits <- 4
         tolerance <- 1e-8
-        digits <- 2L
-        for (candidate in 0L:maxDigits) {
+        digits <- 2
+        for (candidate in 0:maxDigits) {
           if (all(abs(values - round(values, candidate)) < tolerance)) {
             digits <- candidate
             break
@@ -552,7 +631,7 @@ forestPlotClass <- R6::R6Class(
       # Ignore missing and blank cells when counting matches. If none remain,
       # use left alignment.
       values <- values[!is.na(values) & nzchar(values)]
-      if (length(values) == 0L) {
+      if (length(values) == 0) {
         return(0)
       }
 
@@ -652,6 +731,28 @@ forestPlotClass <- R6::R6Class(
         return(0.5)
       }
       0
+    },
+
+    # Parse a comma-separated string of tick positions into finite numbers.
+    # Non-numeric and non-finite tokens are silently dropped.
+    .parseTicks = function(text) {
+      tokens <- trimws(strsplit(text, ",", fixed = TRUE)[[1]])
+      values <- suppressWarnings(as.numeric(tokens))
+      # Use is.finite() rather than !is.na(): as.numeric() also parses text
+      # such as "Inf", "Infinity", or overflows (e.g. "1e999") into Inf/-Inf,
+      # so is.finite() drops NA, NaN, and +/-Inf in one check.
+      values <- values[is.finite(values)]
+
+      if (length(values) == 0) {
+        jmvcore::reject(
+          paste(
+            "Please enter one or more comma-separated numbers for",
+            '"Custom ticks" (e.g. 0.5, 1, 2).'
+          )
+        )
+      }
+
+      values
     }
   )
 )

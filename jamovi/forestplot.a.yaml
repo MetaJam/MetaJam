@@ -157,3 +157,68 @@ options:
       - name: to
         title: to
     default: comma
+
+  - name: xScale
+    title: Scale
+    type: List
+    options:
+      - name: linear
+        title: Linear
+      - name: log
+        title: Logarithmic
+    default: linear
+
+  - name: refLineEnabled
+    title: Reference line
+    type: Bool
+    default: true
+
+  - name: refLine
+    title: ""
+    type: Number
+    default: 0
+
+  - name: xlimCustom
+    title: Custom range
+    type: Bool
+    default: false
+
+  - name: xlimLower
+    title: Minimum
+    type: Number
+    default: 0.1
+
+  - name: xlimUpper
+    title: Maximum
+    type: Number
+    default: 10
+
+  - name: ticksCustom
+    title: Custom ticks
+    type: Bool
+    default: false
+
+  - name: ticks
+    title: ""
+    type: String
+    default: "0.5, 1, 2"
+
+  - name: labelTop
+    title: Top
+    type: String
+    default: ""
+
+  - name: labelBottom
+    title: Bottom
+    type: String
+    default: ""
+
+  - name: labelLeft
+    title: Left
+    type: String
+    default: ""
+
+  - name: labelRight
+    title: Right
+    type: String
+    default: ""

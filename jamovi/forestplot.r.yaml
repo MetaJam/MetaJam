@@ -36,6 +36,16 @@ items:
         "head", or "h" all match "heading").
       </p>
 
+      <h3>X-Axis</h3>
+      <p>
+        By default, the x-axis uses a linear scale with a reference line at 0,
+        which you can adjust under <strong>X-Axis</strong>. For ratios (such as
+        OR, RR, or HR), switch <strong>Scale</strong> to
+        <strong>Logarithmic</strong> and update <strong>Reference line</strong>,
+        usually to 1. If there is no null value (as is often the case with
+        prevalence), uncheck <strong>Reference line</strong>.
+      </p>
+
       <h3>Customization</h3>
       <p>
         Customization options are intentionally limited to keep the interface
@@ -74,6 +84,18 @@ items:
       - ciHeader
       - ciBrackets
       - ciSeparator
+      - xScale
+      - refLineEnabled
+      - refLine
+      - xlimCustom
+      - xlimLower
+      - xlimUpper
+      - ticksCustom
+      - ticks
+      - labelTop
+      - labelBottom
+      - labelLeft
+      - labelRight
     refs:
       - MetaJam
       - forestploter

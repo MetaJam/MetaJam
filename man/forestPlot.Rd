@@ -22,7 +22,19 @@ forestPlot(
   effectHeader = "Effect Size",
   ciHeader = "95\% CI",
   ciBrackets = "round",
-  ciSeparator = "comma"
+  ciSeparator = "comma",
+  xScale = "linear",
+  refLineEnabled = TRUE,
+  refLine = 0,
+  xlimCustom = FALSE,
+  xlimLower = 0.1,
+  xlimUpper = 10,
+  ticksCustom = FALSE,
+  ticks = "0.5, 1, 2",
+  labelTop = "",
+  labelBottom = "",
+  labelLeft = "",
+  labelRight = ""
 )
 }
 \arguments{
@@ -61,6 +73,30 @@ forestPlot(
 \item{ciBrackets}{.}
 
 \item{ciSeparator}{.}
+
+\item{xScale}{.}
+
+\item{refLineEnabled}{.}
+
+\item{refLine}{.}
+
+\item{xlimCustom}{.}
+
+\item{xlimLower}{.}
+
+\item{xlimUpper}{.}
+
+\item{ticksCustom}{.}
+
+\item{ticks}{.}
+
+\item{labelTop}{.}
+
+\item{labelBottom}{.}
+
+\item{labelLeft}{.}
+
+\item{labelRight}{.}
 }
 \value{
 A results object containing:
