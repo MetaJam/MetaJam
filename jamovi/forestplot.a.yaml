@@ -222,3 +222,28 @@ options:
     title: Right
     type: String
     default: ""
+
+  - name: background
+    title: Background
+    type: List
+    options:
+      - name: plain
+        title: Plain
+      - name: alternating
+        title: Alternating
+    default: plain
+
+  - name: markerShape
+    title: Marker shape
+    type: List
+    options:
+      - name: square
+        title: Square
+      - name: circle
+        title: Circle
+    default: square
+
+  - name: ciCaps
+    title: CI end caps
+    type: Bool
+    default: false

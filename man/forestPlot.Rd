@@ -34,7 +34,10 @@ forestPlot(
   labelTop = "",
   labelBottom = "",
   labelLeft = "",
-  labelRight = ""
+  labelRight = "",
+  background = "plain",
+  markerShape = "square",
+  ciCaps = FALSE
 )
 }
 \arguments{
@@ -97,6 +100,12 @@ forestPlot(
 \item{labelLeft}{.}
 
 \item{labelRight}{.}
+
+\item{background}{.}
+
+\item{markerShape}{.}
+
+\item{ciCaps}{.}
 }
 \value{
 A results object containing:

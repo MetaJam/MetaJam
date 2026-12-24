@@ -305,6 +305,33 @@ forestPlotClass <- R6::R6Class(
         arrow <- c(self$options$labelLeft, self$options$labelRight)
       }
 
+      # Prepare appearance settings --------------------------------------------
+
+      # Leave unshaded body cells and headers transparent (NA) rather than
+      # opaque white. Jamovi renders live plots onto a transparent device so
+      # they dim with the UI when unselected, and supplies a white canvas
+      # automatically on export. Transparent cells also avoid placing redundant
+      # white rectangle shapes behind every cell in exported PowerPoint slides.
+      #
+      # In alternating mode, use neutral light gray ("#f2f2f2") instead of
+      # forestploter's greenish-gray default ("#eff3f2"), starting on even body
+      # rows so row 1 (often a heading) and the 1.5 mm header spacer stay
+      # unshaded beneath the header rule. Match the fill vector length to
+      # nrow(plotData) so gridExtra repeats it row-wise down each column, even
+      # on single-row tables where a length-2 vector would otherwise fill across
+      # columns.
+      bodyFill <- if (self$options$background == "alternating") {
+        rep_len(c(NA, "#f2f2f2"), nrow(plotData))
+      } else {
+        NA
+      }
+
+      # Use filled symbols without outline strokes: 15 = square, 16 = circle.
+      # Unlike pch = 19, pch = 16 has no outline stroke, so its diameter stays
+      # independent of CI line width and keeps marker area proportional to
+      # Weight when a weight column is supplied.
+      ciPch <- if (self$options$markerShape == "circle") 16 else 15
+
       # Prepare plot state and dimensions --------------------------------------
 
       # Store the display table and numeric inputs in image state below so
@@ -326,7 +353,10 @@ forestPlotClass <- R6::R6Class(
         xlim = xlim,
         ticks_at = ticks,
         xlab = xlab,
-        arrow = arrow
+        arrow = arrow,
+        body_fill = bodyFill,
+        ci_pch = ciPch,
+        ci_caps = self$options$ciCaps
       )
 
       # Measure the plot dimensions.
@@ -403,11 +433,17 @@ forestPlotClass <- R6::R6Class(
       # padding. Use half the horizontal padding at either edge instead.
       # Sources: gridExtra R/tableGrob.r, gtable_table(); grid::textGrob().
       #
-      # Keep forestploter's default padding: 4 mm horizontally, with 3 mm
-      # vertically for body cells and 4 mm for headers. Set it explicitly
-      # because the text positions below use half the horizontal padding.
-      # This keeps the padding and text positions consistent if the package
-      # defaults change.
+      # forestploter's default cell padding is 4 mm horizontally for both body
+      # and headers, with 3 mm vertically for body cells and 4 mm vertically
+      # for headers. Keep the 4 mm horizontal padding and 3 mm body vertical
+      # padding (1.5 mm above and below each row's text), and set header
+      # vertical padding to 6 mm (3 mm above and below the header text).
+      # Together with a 1.5 mm spacer row added below the header border later,
+      # this gives an equal 3 mm gap above and below the header rule (6 mm total
+      # between header text and body row 1, versus 3 mm between body rows).
+      # Pass horizontalPadding explicitly to core and colhead, even though 4 mm
+      # matches the package default, so cell padding and the half-padding text
+      # inset below stay consistent if forestploter's defaults change.
       # Source: forestploter R/theme.R, core_internal and colhead_internal.
       horizontalPadding <- 4
 
@@ -428,6 +464,35 @@ forestPlotClass <- R6::R6Class(
       # set_style() rebuild or edit_plot() edits to existing grobs.
       # edit_plot() changes the grobs without recalculating column widths.
       #
+      # Plot elements:
+      # - Use monochrome black markers, CI bars (lwd = 1.4, matching ggplot2's
+      #   default error-bar weight), and summary diamonds (overriding
+      #   forestploter's steel-blue "#4575b4" default). Pass both col and fill
+      #   explicitly: makeci() uses col for lines/caps and fill for markers,
+      #   and polygonGrob() uses col for diamond borders and fill for interiors.
+      #   Note for future color options: makeci() copies rec_gp$col <- gp$fill
+      #   before drawing the marker (forestploter R/makeci.R), so two-color
+      #   symbols with separate outline and interior colors (pch = 21:25) would
+      #   require drawing the marker in a custom fn_ci.
+      # - Specify CI end cap height in absolute millimeters (1.5 mm) rather than
+      #   numeric npc so caps stay the same height on every row, even if a cell
+      #   in the jamovi spreadsheet contains a line break (e.g., pasted from
+      #   Excel) and makes that row taller.
+      # - Soften the dashed reference line from forestploter's default
+      #   col = "grey20", lwd = 1 to col = "grey45", lwd = 0.8 so it sits
+      #   behind the black CI bars.
+      # - Center the bottom x-axis label under the axis midpoint instead of
+      #   forestploter's default "refline" alignment, which shifts the label
+      #   off-center when the reference line is not near the middle of the
+      #   range.
+      # - Use fit = "width" (not "both"): initial dimensions still come from
+      #   get_wh() using our natural 48-space (~6 cm) CI column, while dragging
+      #   the plot wider or narrower in jamovi resizes only the CI plotting
+      #   area. Keeping vertical height unstretched avoids accidentally adding
+      #   blank space between fixed-font rows when a user drags the resize
+      #   corner.
+      #
+      # Table styling:
       # forest_style() accepts gridExtra table settings through ...:
       # core controls body cells; colhead controls column headings.
       # Each part can specify fg_params (text), bg_params (background),
@@ -437,6 +502,10 @@ forestPlotClass <- R6::R6Class(
       # With the default drawing functions, fg_params are passed to
       # gridExtra:::text_grob() and bg_params to gridExtra:::rect_grob().
       # Inspect formals() on those helpers for accepted parameter names.
+      #
+      # Pass state$body_fill to both fill and col in core$bg_params so each
+      # shaded cell's border matches its fill and adjacent cells merge without
+      # hairline seams.
       #
       # Headers follow their column's alignment. For body cells, rep() with
       # each = nrow(state$data) repeats each value down its column before
@@ -456,26 +525,30 @@ forestPlotClass <- R6::R6Class(
       # npc and mm components, ready to pass to the cell's text grob.
       # Sources: gridExtra gtable_table(); base as.data.frame.default()
       # and as.data.frame.AsIs().
-      #
-      # Center the bottom x-axis label under the axis midpoint instead of
-      # forestploter's default "refline" alignment, which shifts the label
-      # off-center when the reference line is not near the middle of the range.
       style <- forestploter::forest_style(
+        ci = grid::gpar(col = "black", fill = "black", lwd = 1.4),
+        ci_pch = state$ci_pch,
+        ci_t_height = if (state$ci_caps) grid::unit(1.5, "mm") else NULL,
+        summary = grid::gpar(col = "black", fill = "black"),
+        ref_line = grid::gpar(col = "grey45", lty = "dashed", lwd = 0.8),
         xlab_adjust = "center",
+        fit = "width",
         core = list(
-          padding = grid::unit(c(horizontalPadding, 3), "mm"),
           fg_params = list(
             fontface = state$fontface,
             hjust = rep(alignment, each = nrow(state$data)),
             x = I(rep(x, each = nrow(state$data)))
-          )
+          ),
+          bg_params = list(fill = state$body_fill, col = state$body_fill),
+          padding = grid::unit(c(horizontalPadding, 3), "mm")
         ),
         colhead = list(
-          padding = grid::unit(c(horizontalPadding, 4), "mm"),
           fg_params = list(
             hjust = alignment,
             x = I(x)
-          )
+          ),
+          bg_params = list(fill = NA, col = NA),
+          padding = grid::unit(c(horizontalPadding, 6), "mm")
         )
       )
 
@@ -488,9 +561,6 @@ forestPlotClass <- R6::R6Class(
       # Set both to the effect size so the CI line has no length.
       # Change only the drawing values and leave the original values unchanged.
       # Skip summary rows because their diamonds need a CI.
-      #
-      # If transparency or CI end caps are added later, draw only the point
-      # for these rows, without CI lines, end caps, or center marks.
       lower <- state$lower
       upper <- state$upper
       estOnly <- !state$is_summary &
@@ -500,10 +570,43 @@ forestPlotClass <- R6::R6Class(
       lower[estOnly] <- state$est[estOnly]
       upper[estOnly] <- state$est[estOnly]
 
+      # Suppress CI end caps on reference-only rows, where lower and upper were
+      # both set to the estimate above. forest_style(ci_t_height = ...) accepts
+      # only one value for the whole plot, so wrap makeci() in a per-row fn_ci
+      # callback that clears t_height whenever lower == upper (which also skips
+      # end caps on any zero-width interval). forest() requires fn_ci to accept
+      # these 9 argument names and calls it once per non-summary row.
+      drawCi <- function(
+        est,
+        lower,
+        upper,
+        sizes,
+        xlim,
+        pch,
+        gp,
+        t_height,
+        nudge_y
+      ) {
+        if (isTRUE(lower == upper)) {
+          t_height <- NULL
+        }
+        forestploter::makeci(
+          est = est,
+          lower = lower,
+          upper = upper,
+          pch = pch,
+          sizes = sizes,
+          gp = gp,
+          t_height = t_height,
+          xlim = xlim,
+          nudge_y = nudge_y
+        )
+      }
+
       # Use 0.8 for equal-size markers and as the maximum when weights are
       # supplied. This is within forestploter's documented useful range of
-      # about 0.2 to 1.5, giving more prominent squares than its default of
-      # 0.4 while leaving room above and below the summary diamonds.
+      # about 0.2 to 1.5, giving more prominent squares and circles than its
+      # default of 0.4 while leaving room above and below the summary diamonds.
       plot <- forestploter::forest(
         data = state$data,
         est = state$est,
@@ -513,6 +616,7 @@ forestPlotClass <- R6::R6Class(
         ref_line = state$ref_line,
         ci_column = state$ci_column,
         is_summary = state$is_summary,
+        fn_ci = drawCi,
         style = style
       )
 
@@ -548,7 +652,9 @@ forestPlotClass <- R6::R6Class(
       # determine the smaller marker dimensions. Equal study weights therefore
       # give equal sizes of 0.8, matching the default without a Weight input.
       # Unlike "range" scaling, this does not stretch nearly equal weights to
-      # opposite ends of the size range.
+      # opposite ends of the size range. Because R's pointsGrob() scales both
+      # width and height linearly by size, taking square roots makes marker area
+      # proportional to weight for both squares and circles.
       #
       # Missing summary weights have a drawing placeholder from preparation;
       # otherwise keep forestploter's handling of missing and summary weights.
@@ -569,6 +675,39 @@ forestPlotClass <- R6::R6Class(
           range = c(0.2, 0.8)
         )
       }
+
+      # Add a single rule below the column headers (lwd = 0.8 instead of
+      # add_border()'s default 2.0) and an empty 1.5 mm spacer row beneath it.
+      # Combined with body row 1's 1.5 mm top half-padding, this gives an equal
+      # 3 mm gap above and below the rule. Inserting an empty spacer row rather
+      # than enlarging row 1 keeps row 1's text and CI marker centered together
+      # (makeci() always places markers at y = 0.5 npc) and keeps every body
+      # row the same height.
+      #
+      # Apply these direct gtable edits last: set_xaxis(), set_labs(), and
+      # scale_sizes() rebuild the plot from its recipe and reject edited plots.
+      plot <- forestploter::add_border(
+        plot,
+        part = "header",
+        where = "bottom",
+        gp = grid::gpar(lwd = 0.8)
+      )
+
+      headerRow <- max(plot$layout$b[plot$layout$name == "colhead-fg"])
+      plot <- gtable::gtable_add_rows(
+        plot,
+        heights = grid::unit(1.5, "mm"),
+        pos = headerRow
+      )
+
+      # Extend the reference line up to meet the header rule, matching meta and
+      # metafor. Inserting the spacer row shifts body row 1 and the reference
+      # line down by one grid row, leaving a 1.5 mm gap below the rule; setting
+      # the reference line's top row (t) back to headerRow + 1 pulls it up
+      # through the spacer row. When the reference line is disabled, isRefLine
+      # is all FALSE and the assignment leaves the layout unchanged.
+      isRefLine <- startsWith(plot$layout$name, "ref.line-")
+      plot$layout$t[isRefLine] <- headerRow + 1
 
       plot
     },

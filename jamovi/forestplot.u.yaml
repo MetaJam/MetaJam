@@ -201,3 +201,15 @@ children:
             suggestedValues:
               - Favours Experimental
               - Favours Control
+
+  - type: CollapseBox
+    label: Appearance
+    collapsed: true
+    stretchFactor: 1
+    children:
+      - type: ComboBox
+        name: background
+      - type: ComboBox
+        name: markerShape
+      - type: CheckBox
+        name: ciCaps

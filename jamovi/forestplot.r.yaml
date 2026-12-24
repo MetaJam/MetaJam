@@ -23,7 +23,7 @@ items:
         <li><strong>"item"</strong>: Indents the Row Label.</li>
         <li>
           <strong>"summary"</strong>: Bolds the entire row and draws a diamond
-          instead of a square.
+          instead of a square or circle.
         </li>
         <li>
           <strong>Leave the cell blank</strong>: Applies no special styling to
@@ -96,6 +96,9 @@ items:
       - labelBottom
       - labelLeft
       - labelRight
+      - background
+      - markerShape
+      - ciCaps
     refs:
       - MetaJam
       - forestploter

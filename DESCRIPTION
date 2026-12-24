@@ -28,6 +28,7 @@ Imports:
     graphics,
     grDevices,
     grid,
+    gtable,
     jmvcore (>= 2.4.7),
     meta (>= 9.1-0),
     metabook (>= 0.2.0),

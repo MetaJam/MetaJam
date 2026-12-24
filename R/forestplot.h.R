@@ -34,7 +34,10 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             labelTop = "",
             labelBottom = "",
             labelLeft = "",
-            labelRight = "", ...) {
+            labelRight = "",
+            background = "plain",
+            markerShape = "square",
+            ciCaps = FALSE, ...) {
 
             super$initialize(
                 package="MetaJam",
@@ -208,6 +211,24 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "labelRight",
                 labelRight,
                 default="")
+            private$..background <- jmvcore::OptionList$new(
+                "background",
+                background,
+                options=list(
+                    "plain",
+                    "alternating"),
+                default="plain")
+            private$..markerShape <- jmvcore::OptionList$new(
+                "markerShape",
+                markerShape,
+                options=list(
+                    "square",
+                    "circle"),
+                default="square")
+            private$..ciCaps <- jmvcore::OptionBool$new(
+                "ciCaps",
+                ciCaps,
+                default=FALSE)
 
             self$.addOption(private$..rowLabel)
             self$.addOption(private$..rowType)
@@ -238,6 +259,9 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..labelBottom)
             self$.addOption(private$..labelLeft)
             self$.addOption(private$..labelRight)
+            self$.addOption(private$..background)
+            self$.addOption(private$..markerShape)
+            self$.addOption(private$..ciCaps)
         }),
     active = list(
         rowLabel = function() private$..rowLabel$value,
@@ -268,7 +292,10 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         labelTop = function() private$..labelTop$value,
         labelBottom = function() private$..labelBottom$value,
         labelLeft = function() private$..labelLeft$value,
-        labelRight = function() private$..labelRight$value),
+        labelRight = function() private$..labelRight$value,
+        background = function() private$..background$value,
+        markerShape = function() private$..markerShape$value,
+        ciCaps = function() private$..ciCaps$value),
     private = list(
         ..rowLabel = NA,
         ..rowType = NA,
@@ -298,7 +325,10 @@ forestPlotOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..labelTop = NA,
         ..labelBottom = NA,
         ..labelLeft = NA,
-        ..labelRight = NA)
+        ..labelRight = NA,
+        ..background = NA,
+        ..markerShape = NA,
+        ..ciCaps = NA)
 )
 
 forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
@@ -320,7 +350,7 @@ forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 name="help",
                 visible="(help)",
                 clearWith=list(),
-                content="<h2>Help</h2>\n<p>\n  To create a forest plot, add <strong>Effect Size</strong>,\n  <strong>Lower Confidence Limit</strong>, and\n  <strong>Upper Confidence Limit</strong>. All other variables are\n  optional.\n</p>\n\n<h3>Row Type</h3>\n<p>Use <strong>Row Type</strong> to style rows in the forest plot:</p>\n<ul>\n  <li><strong>\"heading\"</strong>: Bolds the Row Label.</li>\n  <li><strong>\"item\"</strong>: Indents the Row Label.</li>\n  <li>\n    <strong>\"summary\"</strong>: Bolds the entire row and draws a diamond\n    instead of a square.\n  </li>\n  <li>\n    <strong>Leave the cell blank</strong>: Applies no special styling to\n    that row.\n  </li>\n</ul>\n<p>\n  To make data entry easier, capitalization does not matter for these\n  values, and shortened forms are accepted (for example, \"HEADING\",\n  \"head\", or \"h\" all match \"heading\").\n</p>\n\n<h3>X-Axis</h3>\n<p>\n  By default, the x-axis uses a linear scale with a reference line at 0,\n  which you can adjust under <strong>X-Axis</strong>. For ratios (such as\n  OR, RR, or HR), switch <strong>Scale</strong> to\n  <strong>Logarithmic</strong> and update <strong>Reference line</strong>,\n  usually to 1. If there is no null value (as is often the case with\n  prevalence), uncheck <strong>Reference line</strong>.\n</p>\n\n<h3>Customization</h3>\n<p>\n  Customization options are intentionally limited to keep the interface\n  simple. If you need additional edits (such as bolding significant\n  p-values or adding footnotes), right-click the plot, choose\n  <strong>Image</strong> &rarr; <strong>Export</strong>, and save it as\n  a <strong>PowerPoint Slide (.pptx)</strong>. The exported plot is\n  editable in PowerPoint.\n</p>\n"))
+                content="<h2>Help</h2>\n<p>\n  To create a forest plot, add <strong>Effect Size</strong>,\n  <strong>Lower Confidence Limit</strong>, and\n  <strong>Upper Confidence Limit</strong>. All other variables are\n  optional.\n</p>\n\n<h3>Row Type</h3>\n<p>Use <strong>Row Type</strong> to style rows in the forest plot:</p>\n<ul>\n  <li><strong>\"heading\"</strong>: Bolds the Row Label.</li>\n  <li><strong>\"item\"</strong>: Indents the Row Label.</li>\n  <li>\n    <strong>\"summary\"</strong>: Bolds the entire row and draws a diamond\n    instead of a square or circle.\n  </li>\n  <li>\n    <strong>Leave the cell blank</strong>: Applies no special styling to\n    that row.\n  </li>\n</ul>\n<p>\n  To make data entry easier, capitalization does not matter for these\n  values, and shortened forms are accepted (for example, \"HEADING\",\n  \"head\", or \"h\" all match \"heading\").\n</p>\n\n<h3>X-Axis</h3>\n<p>\n  By default, the x-axis uses a linear scale with a reference line at 0,\n  which you can adjust under <strong>X-Axis</strong>. For ratios (such as\n  OR, RR, or HR), switch <strong>Scale</strong> to\n  <strong>Logarithmic</strong> and update <strong>Reference line</strong>,\n  usually to 1. If there is no null value (as is often the case with\n  prevalence), uncheck <strong>Reference line</strong>.\n</p>\n\n<h3>Customization</h3>\n<p>\n  Customization options are intentionally limited to keep the interface\n  simple. If you need additional edits (such as bolding significant\n  p-values or adding footnotes), right-click the plot, choose\n  <strong>Image</strong> &rarr; <strong>Export</strong>, and save it as\n  a <strong>PowerPoint Slide (.pptx)</strong>. The exported plot is\n  editable in PowerPoint.\n</p>\n"))
             self$add(R6::R6Class(
                 inherit = jmvcore::Group,
                 active = list(),
@@ -366,7 +396,10 @@ forestPlotResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "labelTop",
                     "labelBottom",
                     "labelLeft",
-                    "labelRight"),
+                    "labelRight",
+                    "background",
+                    "markerShape",
+                    "ciCaps"),
                 refs=list(
                     "MetaJam",
                     "forestploter")))}))
@@ -425,6 +458,9 @@ forestPlotBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param labelBottom .
 #' @param labelLeft .
 #' @param labelRight .
+#' @param background .
+#' @param markerShape .
+#' @param ciCaps .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$help} \tab \tab \tab \tab \tab a html \cr
@@ -462,7 +498,10 @@ forestPlot <- function(
     labelTop = "",
     labelBottom = "",
     labelLeft = "",
-    labelRight = "") {
+    labelRight = "",
+    background = "plain",
+    markerShape = "square",
+    ciCaps = FALSE) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
         stop("forestPlot requires jmvcore to be installed (restart may be required)")
@@ -518,7 +557,10 @@ forestPlot <- function(
         labelTop = labelTop,
         labelBottom = labelBottom,
         labelLeft = labelLeft,
-        labelRight = labelRight)
+        labelRight = labelRight,
+        background = background,
+        markerShape = markerShape,
+        ciCaps = ciCaps)
 
     analysis <- forestPlotClass$new(
         options = options,
