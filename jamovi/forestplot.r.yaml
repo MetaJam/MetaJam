@@ -56,6 +56,14 @@ items:
         editable in PowerPoint.
       </p>
 
+      <h3>Example Datasets</h3>
+      <p>
+        To try an example, open the file menu in the top-left corner, choose
+        <strong>Open</strong> &rarr; <strong>Data Library</strong> &rarr;
+        <strong>MetaJam</strong>, and select <strong>Subgroup Analysis</strong>
+        or <strong>Logistic Regression</strong>.
+      </p>
+
   - name: plotSizeCache
     type: Group
     visible: false

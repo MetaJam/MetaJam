@@ -202,6 +202,18 @@ datasets:
       - Meta-Analysis
       - Precomputed Effect Sizes
       - Hazard Ratios
+  - name: Subgroup Analysis
+    path: SubgroupAnalysis.omv
+    description: Example subgroup analysis results from a meta-analysis of 30 studies.
+    tags:
+      - Forest Plot Builder
+  - name: Logistic Regression
+    path: LogisticRegression.omv
+    description: >-
+      Example multivariable logistic regression results from a study of 1,000
+      participants.
+    tags:
+      - Forest Plot Builder
   - name: RoB 2
     path: RoB2.omv
     description: Example risk-of-bias assessments for 9 studies using the RoB 2 tool.
