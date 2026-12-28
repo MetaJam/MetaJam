@@ -269,19 +269,129 @@ forestPlotClass <- R6::R6Class(
       # Map the UI scale ("linear" or "log") to forestploter's x_trans values
       # ("none" or "log10"). forestploter offers three log transforms ("log",
       # "log2", and "log10"); all three place points and CIs at the same
-      # positions, and the base only controls automatic tick placement, where
-      # "log10" produces standard decimal ticks (such as 0.1, 0.5, 1, 2, 10).
+      # positions, and the base normally controls forestploter's automatic tick
+      # placement. We override automatic log ticks with our own base-10 helper
+      # (.computeLogTicks()) below, and keep "log10" to match its base-10 scale.
       xTrans <- if (self$options$xScale == "log") "log10" else "none"
       refLine <- if (self$options$refLineEnabled) self$options$refLine else NA
+
+      # Validate only the axis inputs that our UI defaults or custom range/tick
+      # logic directly rely on, giving clear UI errors instead of obscure
+      # internal or forestploter messages (other input checks stay with
+      # forestploter).
+      if (self$options$xScale == "log") {
+        if (self$options$refLineEnabled && self$options$refLine <= 0) {
+          jmvcore::reject(
+            paste(
+              '"Reference line" must be greater than 0 when "Scale" is',
+              '"Logarithmic" (usually 1).'
+            )
+          )
+        }
+        if (any(c(est, lower, upper) <= 0, na.rm = TRUE)) {
+          jmvcore::reject(
+            paste(
+              '"Effect Size", "Lower Confidence Limit", and',
+              '"Upper Confidence Limit" must be greater than 0 when "Scale"',
+              'is "Logarithmic".'
+            )
+          )
+        }
+      }
+
+      if (self$options$xlimCustom) {
+        if (self$options$xlimLower >= self$options$xlimUpper) {
+          jmvcore::reject(
+            'In "Custom range", "Minimum" must be less than "Maximum".'
+          )
+        }
+        if (self$options$xScale == "log" && self$options$xlimLower <= 0) {
+          jmvcore::reject(
+            paste(
+              'In "Custom range", "Minimum" and "Maximum" must be greater',
+              'than 0 when "Scale" is "Logarithmic".'
+            )
+          )
+        }
+      }
+
+      # Compute the data-driven x-axis range from CIs, estimates, and the
+      # reference line (when enabled; NA otherwise). forestploter's make_xlim()
+      # uses lower, upper, and ref_line, while .buildPlot() also copies est
+      # into lower and upper on estimate-only rows (such as regression
+      # reference categories) so they draw as points without CIs. Including est
+      # directly here keeps those points inside the axis range without
+      # duplicating .buildPlot()'s estOnly logic (for ordinary rows, est
+      # already lies between lower and upper).
+      #
+      # range(..., na.rm = TRUE) returns c(Inf, -Inf) when all values are
+      # missing and preserves Inf/-Inf if present. Reject non-finite or
+      # single-value ranges here before pretty(), .computeLogTicks(), or
+      # forestploter's viewport fails on them.
+      dataRange <- range(c(est, lower, upper, refLine), na.rm = TRUE)
+      if (!all(is.finite(dataRange)) || dataRange[1] == dataRange[2]) {
+        jmvcore::reject(
+          paste(
+            'Cannot determine the x-axis range: values in "Effect Size",',
+            '"Lower Confidence Limit", and "Upper Confidence Limit" cannot be',
+            "infinite, all missing, or all equal."
+          )
+        )
+      }
+
+      # Axis limits: use Custom range when enabled. Otherwise, on Linear,
+      # extend xlim outward to the outer ticks of .computeLinearTicks(dataRange)
+      # so both ends land on clean ticks (instead of forestploter's exact data
+      # limits). On Logarithmic, keep exact data limits (matching forestploter's
+      # default, passed explicitly as dataRange rather than relying implicitly
+      # on NULL so ticks, validation, and forestploter stay guaranteed to
+      # match): extending outward on a log scale jumps by 2.5x or 10x per step
+      # and wastes plotting width.
       xlim <- if (self$options$xlimCustom) {
         c(self$options$xlimLower, self$options$xlimUpper)
-      } else {
-        NULL
+      } else if (self$options$xScale == "linear") {
+        range(private$.computeLinearTicks(dataRange))
+      } else if (self$options$xScale == "log") {
+        dataRange
       }
+
+      # Axis ticks: target 3-6 ticks (< 7) across our ~60 mm plotting column
+      # (Talbot, Lin, & Hanrahan 2010: ~1.5-2 labels/in) for comfortable
+      # spacing.
+      # - Custom ticks: use the user's ticks (outside ticks are dropped by
+      #   forestploter rather than extending xlim).
+      # - Linear: on an automatic range, reuse the ticks that xlim extended to;
+      #   on a fixed Custom range, drop ticks outside xlim. See
+      #   .computeLinearTicks() below.
+      # - Logarithmic: replace forestploter's default log ticks (which use
+      #   denser, less standard {1, 2, 3, 5, 7} steps) with 3-6 standard
+      #   base-10 ticks. See .computeLogTicks() below.
       ticks <- if (self$options$ticksCustom) {
         private$.parseTicks(self$options$ticks)
-      } else {
-        NULL
+      } else if (self$options$xScale == "linear") {
+        if (self$options$xlimCustom) {
+          private$.computeLinearTicks(xlim, clip = TRUE)
+        } else {
+          private$.computeLinearTicks(dataRange)
+        }
+      } else if (self$options$xScale == "log") {
+        private$.computeLogTicks(xlim)
+      }
+
+      # Reject Custom ticks when none fall inside xlim: forestploter drops
+      # outside ticks, which would leave zero ticks and fail in grid with an
+      # obscure length-0 error. On a Logarithmic scale this also catches
+      # all-non-positive ticks, since xlim[1] > 0.
+      if (
+        self$options$ticksCustom &&
+          !any(ticks >= xlim[1] & ticks <= xlim[2])
+      ) {
+        jmvcore::reject(
+          paste(
+            'At least one value in "Custom ticks" must fall within the',
+            "x-axis range."
+          )
+        )
       }
 
       # Map jamovi's empty string ("") to NULL so forestploter omits the bottom
@@ -626,10 +736,7 @@ forestPlotClass <- R6::R6Class(
       # 0.2, 0.2, 0.2, 0.3, 0.3, 0.3). Integer 6L tells forestploter to drop
       # trailing zeros while keeping up to 6 decimal places (avoiding
       # floating-point noise on large log10 ticks).
-      # Once #91 is fixed upstream, remove ticks_digits = 6L and restore the
-      # conditional guard so set_xaxis() is skipped when all axis settings are
-      # at their defaults (state$x_trans != "none" || !is.null(state$xlim) ||
-      # !is.null(state$ticks_at)).
+      # Once #91 is fixed upstream, remove ticks_digits = 6L.
       plot <- forestploter::set_xaxis(
         plot,
         xlim = state$xlim,
@@ -892,6 +999,156 @@ forestPlotClass <- R6::R6Class(
       }
 
       values
+    },
+
+    # Compute automatic tick positions for a linear range.
+    #
+    # Targets 3-6 ticks (< 7) on our ~60 mm plotting column, matching
+    # .computeLogTicks().
+    #
+    # base::pretty() always picks evenly spaced round ticks that cover
+    # axisRange from the outside, so its first and last ticks sit at or beyond
+    # the ends of axisRange (e.g., for [-0.4, 0.76], pretty() returns
+    # -0.5, 0, 0.5, 1). Both modes start at n = 4 (matching metafor's
+    # steps = 5), then adjust by one step in opposite directions depending on
+    # whether those outer ticks are kept or dropped:
+    # - clip = FALSE (automatic linear range): keep the outer ticks so the
+    #   caller can extend xlim outward to range(ticks) (e.g., [-0.5, 1]) and
+    #   land ticks at both axis ends. Keeping outer ticks pushes counts upward
+    #   (plain n = 4 exceeds 6 ticks on ~32% of ranges), so retry n = 3 when
+    #   more than 6 ticks result (keeping ~99% of ranges within 3-6 ticks).
+    # - clip = TRUE (fixed range: Custom range on Linear, or Step 3 fallback in
+    #   .computeLogTicks()): drop ticks outside axisRange because the axis ends
+    #   are fixed (e.g., for [-0.4, 0.76], -0.5 and 1 are dropped). Dropping
+    #   outer ticks pushes counts downward (plain n = 4 drops to 2 ticks on ~5%
+    #   of ranges), so retry default n = 5 when fewer than 3 ticks remain
+    #   (keeping ~99% of ranges within 3-6 ticks, without pure n = 5's
+    #   crowding).
+    .computeLinearTicks = function(axisRange, clip = FALSE) {
+      minTicks <- 3
+      maxTicks <- 6
+
+      ticks <- pretty(axisRange, n = 4)
+      if (!clip) {
+        if (length(ticks) > maxTicks) {
+          ticks <- pretty(axisRange, n = 3)
+        }
+        return(ticks)
+      }
+
+      # Use a relative tolerance scaled to the axis span: unlike
+      # .formatNumbers(), which checks fixed decimal places (down to 0.0001)
+      # using an absolute 1e-8 tolerance, an axis can span tiny or huge numbers
+      # where rounding error grows with the size of the numbers, so no fixed
+      # tolerance works at every scale. The 1e-12 factor is inspired by base R's
+      # axis-tick fuzz in R src/main/plot.c (CreateAtVector()).
+      tolerance <- 1e-12 * diff(axisRange)
+      ticks <- private$.clipTicks(ticks, axisRange, tolerance)
+      if (length(ticks) < minTicks) {
+        ticks <- private$.clipTicks(
+          pretty(axisRange, n = 5),
+          axisRange,
+          tolerance
+        )
+      }
+      ticks
+    },
+
+    # Compute automatic tick positions for a positive logarithmic range.
+    #
+    # Modeled on base R's grDevices::axisTicks(..., log = TRUE) (GLPretty() in
+    # R src/main/graphics.c and CreateAtVector() in src/main/plot.c) and the
+    # standard 1-2-5 decade series (Cox 2018, 2022, The Stata Journal). Tries
+    # three steps from cleanest log spacing to finest (powers of 10 -> 1-2-5 ->
+    # linear pretty()) and stops at the first step with at least 3 ticks,
+    # keeping a 3-6 tick target (< 7) on our ~60 mm plotting column
+    # (Talbot, Lin, & Hanrahan 2010, IEEE TVCG: ~1.5-2 labels/in):
+    # - Minimum 3 ticks: 1 tick gives no scale and 2 ticks barely anchor an
+    #   axis, whereas 3 ticks (left, middle, right) make the scale readable.
+    # - Maximum 6 ticks: matches .computeLinearTicks() and keeps comfortable
+    #   breathing room between labels on 60 mm.
+    .computeLogTicks = function(axisRange) {
+      minTicks <- 3
+      maxTicks <- 6
+
+      # Scale tolerance to each endpoint separately (matching base R's log-axis
+      # fuzz in R src/main/plot.c, CreateAtVector()): on a wide log axis the
+      # upper end can be millions of times larger than the lower end, so one
+      # span-based tolerance would be far too large at the small lower end.
+      tolerance <- 1e-12 * axisRange
+
+      logRange <- log10(axisRange)
+      powers <- 10^seq(floor(logRange[1]), ceiling(logRange[2]))
+
+      # Step 1: Powers of 10 (1 x 10^k).
+      # Equal log spacing. When more than 6 fit, keep evenly spaced powers of
+      # 10 (anchored at 10^0 = 1 when in range, or the first tick otherwise).
+      ticks <- private$.clipTicks(powers, axisRange, tolerance)
+      if (length(ticks) >= minTicks) {
+        if (length(ticks) > maxTicks) {
+          # Step every 2nd, 3rd, ... decade so at most maxTicks remain
+          # (e.g., 7-11 ticks -> stride = 2; 12-16 -> stride = 3).
+          stride <- ceiling((length(ticks) - 1) / (maxTicks - 1))
+          # Recover integer exponents (round() clears any tiny offset from
+          # endpoint clamping) so we can pick ticks every stride steps from
+          # anchor.
+          exponents <- round(log10(ticks))
+          anchor <- if (0 %in% exponents) 0 else exponents[1]
+          ticks <- ticks[(exponents - anchor) %% stride == 0]
+        }
+        return(ticks)
+      }
+
+      # Step 2: Subdivide each decade with 1-2-5 (1, 2, 5 x 10^k).
+      # 1, 2, and 5 are the only positive integers below 10 that divide 10
+      # evenly, giving exact 1-digit decimal reciprocals (0.5, 0.2) that mirror
+      # symmetrically around 1 and split each decade into nearly equal
+      # log-space chunks (~30% / 40% / 30%). If a 2-to-3-decade range misses
+      # outer powers of 10 so Step 1 found only 2 ticks and 1-2-5 exceeds 6
+      # ticks (e.g., [0.02, 9.9] -> 8 ticks), fall back to 1, 3 x 10^k
+      # (matching scales::breaks_log()): 3 is the closest integer to the
+      # geometric midpoint sqrt(10) (~3.16), giving nearly equal log spacing
+      # (~48% / 52%) instead of 1, 5's lopsided ~70% / 30% split, and always
+      # yields 4 or 5 ticks.
+      ticks <- private$.clipTicks(
+        as.vector(outer(c(1, 2, 5), powers)),
+        axisRange,
+        tolerance
+      )
+      if (length(ticks) >= minTicks) {
+        if (length(ticks) > maxTicks) {
+          ticks <- private$.clipTicks(
+            as.vector(outer(c(1, 3), powers)),
+            axisRange,
+            tolerance
+          )
+        }
+        return(ticks)
+      }
+
+      # Step 3: Linear fallback for narrower ranges (< 1 decade, e.g.,
+      # [0.8, 1.25]), where fewer than 3 of Step 2's 1-2-5 ticks fit.
+      private$.computeLinearTicks(axisRange, clip = TRUE)
+    },
+
+    # Clip candidate ticks to axisRange, clamping near-endpoint rounding error.
+    #
+    # tolerance may be a single number applied to both ends (used on linear
+    # axes) or a length-2 vector giving separate lower and upper tolerances
+    # (used on logarithmic axes).
+    .clipTicks = function(ticks, axisRange, tolerance) {
+      tolerance <- rep_len(tolerance, 2)
+
+      # Replace ticks that land extremely close to an endpoint due to binary
+      # floating-point rounding (e.g., pretty(c(0.3, 0.7), n = 4) giving
+      # 0.7000000000000001, or exp(log(0.1)) giving 0.10000000000000002) with
+      # the exact endpoint so neither the range filter below nor forestploter's
+      # own xlim filter drops them.
+      ticks[abs(ticks - axisRange[1]) <= tolerance[1]] <- axisRange[1]
+      ticks[abs(ticks - axisRange[2]) <= tolerance[2]] <- axisRange[2]
+
+      # Drop ticks outside axisRange.
+      ticks[ticks >= axisRange[1] & ticks <= axisRange[2]]
     }
   )
 )
