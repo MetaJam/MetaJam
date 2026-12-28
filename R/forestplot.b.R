@@ -881,35 +881,37 @@ forestPlotClass <- R6::R6Class(
         return(0)
       }
 
-      # Raw strings r"(...)" keep backslashes as written. (?x:...) allows
-      # indentation and comments; spaces inside [...] still match spaces.
-      # Non-capturing groups (?:...) keep alternatives together without saving
-      # matched text. Use perl = TRUE for this syntax.
+      # Use a regular string instead of a raw string r"(...)" so R expands
+      # \uXXXX escapes (raw strings leave \uXXXX literal and would require
+      # literal Unicode, which triggers R CMD check's non-ASCII warning).
+      # (?x:...) allows indentation and comments; spaces inside [...] still
+      # match spaces. Non-capturing groups (?:...) keep alternatives together
+      # without saving matched text. Use perl = TRUE for this syntax.
       # Leave ^ and $ out of the number pattern so we can reuse it inside
       # ranges and other combinations. Add them when matching a whole cell.
-      number <- r"((?x:
+      number <- "(?x:
         # Optional comparison, with or without p/P: <0.01 or P = 0.05
-        (?:(?:[pP]\s*)?[<>=≤≥]{1,2}\s*)?
+        (?:(?:[pP]\\s*)?[<>=\u2264\u2265]{1,2}\\s*)?
 
-        # Optional plus or minus sign: +, -, or −
-        [+−-]?
+        # Optional plus or minus sign: +, -, or Unicode minus
+        [+\u2212-]?
 
         (?:
           # Digits before the decimal point: 1234 or 1,234
-          (?:[0-9]{1,3}(?:[, '’][0-9]{3})+|[0-9]+)
+          (?:[0-9]{1,3}(?:[, '\u2019][0-9]{3})+|[0-9]+)
           # Optional decimal part: 1234.56 or 1,234.56
-          (?:\.[0-9]*)?
+          (?:\\.[0-9]*)?
           |
           # Or a decimal without a leading zero: .25
-          \.[0-9]+
+          \\.[0-9]+
         )
 
         # Optional exponent: 1.2e-3
-        (?:[eE][+−-]?[0-9]+)?
+        (?:[eE][+\u2212-]?[0-9]+)?
 
         # Optional percent sign
-        \s*%?
-      ))"
+        \\s*%?
+      )"
       # Match the whole cell, allowing up to three trailing significance stars.
       isNumber <- grepl(
         paste0("^", number, "\\s*\\*{0,3}$"),
@@ -932,7 +934,7 @@ forestPlotClass <- R6::R6Class(
       #   "152, P < 0.001", "23.1, p = 0.006"
       pair <- paste0(
         number,
-        "\\s*(?:,|;|to|/|±|\\+/-|–|−|-)\\s*",
+        "\\s*(?:,|;|to|/|\u00b1|\\+/-|\u2013|\u2212|-)\\s*",
         number
       )
 
