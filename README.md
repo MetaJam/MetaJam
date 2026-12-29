@@ -16,7 +16,7 @@
 **MetaJam** is a **meta**-analysis module for **jam**ovi, powered by
 the R package [meta](https://cran.r-project.org/package=meta).
 
-**[📖 Read the Documentation](https://metajam.pages.dev)**
+**[🌐 Visit the Website](https://metajam.pages.dev)**
 
 </div>
 
