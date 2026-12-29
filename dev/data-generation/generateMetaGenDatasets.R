@@ -36,8 +36,14 @@ hackshaw_descriptions <- c(
     "Odds ratio for lung cancer in women exposed versus unexposed to",
     "environmental tobacco smoke from their smoking spouse"
   ),
-  "Lower 95% CI" = "Lower limit of the 95% confidence interval for the odds ratio",
-  "Upper 95% CI" = "Upper limit of the 95% confidence interval for the odds ratio",
+  "Lower 95% CI" = paste(
+    "Lower limit of the 95% confidence interval",
+    "for the odds ratio"
+  ),
+  "Upper 95% CI" = paste(
+    "Upper limit of the 95% confidence interval",
+    "for the odds ratio"
+  ),
   "Year" = "Publication year",
   "Country" = "Country where the study was conducted"
 )
@@ -79,8 +85,14 @@ steurer_descriptions <- c(
     "Hazard ratio for overall survival in patients treated with",
     "purine analogues versus alkylator-based regimens"
   ),
-  "Lower 95% CI" = "Lower limit of the 95% confidence interval for the hazard ratio",
-  "Upper 95% CI" = "Upper limit of the 95% confidence interval for the hazard ratio",
+  "Lower 95% CI" = paste(
+    "Lower limit of the 95% confidence interval",
+    "for the hazard ratio"
+  ),
+  "Upper 95% CI" = paste(
+    "Upper limit of the 95% confidence interval",
+    "for the hazard ratio"
+  ),
   "Total" = "Number of participants in both treatment groups",
   "Year" = "Publication year"
 )

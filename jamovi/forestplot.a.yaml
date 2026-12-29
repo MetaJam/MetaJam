@@ -1,0 +1,249 @@
+name: forestPlot
+title: Forest Plot Builder
+menuGroup: MetaJam
+menuSubgroup: Supporting Tools
+menuTitle: Forest Plot Builder
+version: "1.0.0"
+jas: "1.2"
+
+options:
+  - name: data
+    type: Data
+
+  - name: rowLabel
+    title: Row Label
+    type: Variable
+    suggested:
+      - id
+      - nominal
+    permitted:
+      - id
+      - factor
+
+  - name: rowType
+    title: Row Type
+    type: Variable
+    suggested:
+      - nominal
+    permitted:
+      - factor
+
+  - name: effectSize
+    title: Effect Size
+    type: Variable
+    suggested:
+      - continuous
+    permitted:
+      - numeric
+
+  - name: ciLower
+    title: Lower Confidence Limit
+    type: Variable
+    suggested:
+      - continuous
+    permitted:
+      - numeric
+
+  - name: ciUpper
+    title: Upper Confidence Limit
+    type: Variable
+    suggested:
+      - continuous
+    permitted:
+      - numeric
+
+  - name: weight
+    title: Weight
+    type: Variable
+    suggested:
+      - continuous
+    permitted:
+      - numeric
+
+  - name: leftColumns
+    title: Left Columns
+    type: Variables
+    permitted:
+      - id
+      - factor
+      - numeric
+
+  - name: rightColumns
+    title: Right Columns
+    type: Variables
+    permitted:
+      - id
+      - factor
+      - numeric
+
+  - name: help
+    title: Help
+    type: Bool
+    default: true
+
+  - name: effectCi
+    title: Effect size & CI columns
+    type: Bool
+    default: true
+
+  - name: effectCiLayout
+    title: Layout
+    type: List
+    options:
+      - name: combined
+        title: Combined (1 column)
+      - name: separate
+        title: Separate (2 columns)
+    default: combined
+
+  - name: effectCiPosition
+    title: Position
+    type: List
+    options:
+      - name: right
+        title: Right of plot
+      - name: left
+        title: Left of plot
+    default: right
+
+  - name: effectCiDigits
+    title: Decimal places
+    type: List
+    options:
+      - name: "0"
+        title: "0"
+      - name: "1"
+        title: "1"
+      - name: "2"
+        title: "2"
+      - name: "3"
+        title: "3"
+      - name: "4"
+        title: "4"
+      - name: "5"
+        title: "5"
+    default: "2"
+
+  - name: effectHeader
+    title: Effect size header
+    type: String
+    default: Effect Size
+
+  - name: ciHeader
+    title: CI header
+    type: String
+    default: 95% CI
+
+  - name: ciBrackets
+    title: CI brackets
+    type: List
+    options:
+      - name: round
+        title: "( )"
+      - name: square
+        title: "[ ]"
+    default: round
+
+  - name: ciSeparator
+    title: CI separator
+    type: List
+    options:
+      - name: comma
+        title: ","
+      - name: semicolon
+        title: ";"
+      - name: enDash
+        title: "–"
+      - name: to
+        title: to
+    default: comma
+
+  - name: xScale
+    title: Scale
+    type: List
+    options:
+      - name: linear
+        title: Linear
+      - name: log
+        title: Logarithmic
+    default: linear
+
+  - name: refLineEnabled
+    title: Reference line
+    type: Bool
+    default: true
+
+  - name: refLine
+    title: ""
+    type: Number
+    default: 0
+
+  - name: xlimCustom
+    title: Custom range
+    type: Bool
+    default: false
+
+  - name: xlimLower
+    title: Minimum
+    type: Number
+    default: 0.1
+
+  - name: xlimUpper
+    title: Maximum
+    type: Number
+    default: 10
+
+  - name: ticksCustom
+    title: Custom ticks
+    type: Bool
+    default: false
+
+  - name: ticks
+    title: ""
+    type: String
+    default: "0.5, 1, 2"
+
+  - name: labelTop
+    title: Top
+    type: String
+    default: ""
+
+  - name: labelBottom
+    title: Bottom
+    type: String
+    default: ""
+
+  - name: labelLeft
+    title: Left
+    type: String
+    default: ""
+
+  - name: labelRight
+    title: Right
+    type: String
+    default: ""
+
+  - name: background
+    title: Background
+    type: List
+    options:
+      - name: plain
+        title: Plain
+      - name: alternating
+        title: Alternating
+    default: plain
+
+  - name: markerShape
+    title: Marker shape
+    type: List
+    options:
+      - name: square
+        title: Square
+      - name: circle
+        title: Circle
+    default: square
+
+  - name: ciCaps
+    title: CI end caps
+    type: Bool
+    default: false

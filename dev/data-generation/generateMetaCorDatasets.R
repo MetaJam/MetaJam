@@ -24,8 +24,10 @@ health <- data.frame(
 attr(health$Study, "jmv-id") <- TRUE
 
 health_descriptions <- c(
-  "Correlation" =
-    "Pearson correlation between health status and subjective well-being",
+  "Correlation" = paste(
+    "Pearson correlation between health status",
+    "and subjective well-being"
+  ),
   "Total" = "Number of participants",
   "Year" = "Publication year",
   "Population" = "Type of population sampled in the study",

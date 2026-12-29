@@ -31,20 +31,25 @@ hart <- data.frame(
 attr(hart$Study, "jmv-id") <- TRUE
 
 hart_descriptions <- c(
-  "Events (Experimental)" =
-    "Number of strokes in the adjusted-dose warfarin group",
-  "Person-Years (Experimental)" =
-    "Person-years of follow-up in the adjusted-dose warfarin group",
-  "Events (Control)" =
-    "Number of strokes in the placebo or control group",
-  "Person-Years (Control)" =
-    "Person-years of follow-up in the placebo or control group",
-  "Year" =
-    "Publication year",
-  "Comparison Group" =
-    "Type of comparison group used in the trial",
-  "Prevention Type" =
-    "Whether the trial evaluated primary or secondary prevention of stroke",
+  "Events (Experimental)" = paste(
+    "Number of strokes in the adjusted-dose",
+    "warfarin group"
+  ),
+  "Person-Years (Experimental)" = paste(
+    "Person-years of follow-up in the",
+    "adjusted-dose warfarin group"
+  ),
+  "Events (Control)" = "Number of strokes in the placebo or control group",
+  "Person-Years (Control)" = paste(
+    "Person-years of follow-up in the placebo",
+    "or control group"
+  ),
+  "Year" = "Publication year",
+  "Comparison Group" = "Type of comparison group used in the trial",
+  "Prevention Type" = paste(
+    "Whether the trial evaluated primary or",
+    "secondary prevention of stroke"
+  ),
   "Target INR Range" = paste(
     "Target international normalized ratio (INR) range for adjusted-dose",
     "warfarin"
