@@ -2,7 +2,7 @@
 % Please edit documentation in R/metagen.h.R
 \name{metaGen}
 \alias{metaGen}
-\title{Precomputed Effect Sizes Meta-Analysis}
+\title{Meta-Analysis of Precomputed Effect Sizes}
 \usage{
 metaGen(
   data,
@@ -629,5 +629,5 @@ A results object containing:
 }
 }
 \description{
-Precomputed Effect Sizes Meta-Analysis
+Meta-Analysis of Precomputed Effect Sizes
 }

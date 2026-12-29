@@ -1,7 +1,7 @@
 name: metaCor
-title: Correlations Meta-Analysis
+title: Meta-Analysis of Correlations
 menuGroup: MetaJam
-menuSubgroup: Correlations Meta-Analysis
+menuSubgroup: Other Meta-Analyses
 menuTitle: Correlations
 menuSubtitle: Correlation, Total
 version: "1.0.0"

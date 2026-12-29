@@ -2,7 +2,7 @@
 % Please edit documentation in R/metarate.h.R
 \name{metaRate}
 \alias{metaRate}
-\title{Single Incidence Rates Meta-Analysis}
+\title{Meta-Analysis of Single Incidence Rates}
 \usage{
 metaRate(
   data,
@@ -623,5 +623,5 @@ A results object containing:
 }
 }
 \description{
-Single Incidence Rates Meta-Analysis
+Meta-Analysis of Single Incidence Rates
 }

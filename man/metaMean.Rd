@@ -2,7 +2,7 @@
 % Please edit documentation in R/metamean.h.R
 \name{metaMean}
 \alias{metaMean}
-\title{Single Means Meta-Analysis}
+\title{Meta-Analysis of Single Means}
 \usage{
 metaMean(
   data,
@@ -614,5 +614,5 @@ A results object containing:
 }
 }
 \description{
-Single Means Meta-Analysis
+Meta-Analysis of Single Means
 }

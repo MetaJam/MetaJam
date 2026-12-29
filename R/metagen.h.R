@@ -2070,7 +2070,7 @@ metaGenResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 options=options,
                 name="",
-                title="Precomputed Effect Sizes Meta-Analysis")
+                title="Meta-Analysis of Precomputed Effect Sizes")
             self$add(jmvcore::Html$new(
                 options=options,
                 name="text",
@@ -2771,7 +2771,7 @@ metaGenBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 weightsSupport = 'auto')
         }))
 
-#' Precomputed Effect Sizes Meta-Analysis
+#' Meta-Analysis of Precomputed Effect Sizes
 #'
 #' 
 #' @param data .

@@ -2,7 +2,7 @@
 % Please edit documentation in R/metacor.h.R
 \name{metaCor}
 \alias{metaCor}
-\title{Correlations Meta-Analysis}
+\title{Meta-Analysis of Correlations}
 \usage{
 metaCor(
   data,
@@ -599,5 +599,5 @@ A results object containing:
 }
 }
 \description{
-Correlations Meta-Analysis
+Meta-Analysis of Correlations
 }

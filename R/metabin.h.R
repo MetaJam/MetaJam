@@ -2024,7 +2024,7 @@ metaBinResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 options=options,
                 name="",
-                title="Binary Outcomes Meta-Analysis")
+                title="Meta-Analysis of Binary Outcomes")
             self$add(jmvcore::Html$new(
                 options=options,
                 name="text",
@@ -2710,7 +2710,7 @@ metaBinBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 weightsSupport = 'auto')
         }))
 
-#' Binary Outcomes Meta-Analysis
+#' Meta-Analysis of Binary Outcomes
 #'
 #' 
 #' @param data .

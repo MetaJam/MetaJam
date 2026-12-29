@@ -13,7 +13,7 @@
 
 <!-- badges: end -->
 
-**MetaJam** is a **meta**-analysis module for **jam**ovi, powered mainly by
+**MetaJam** is a **meta**-analysis module for **jam**ovi, powered by
 the R package [meta](https://cran.r-project.org/package=meta).
 
 **[📖 Read the Documentation](https://metajam.pages.dev)**
@@ -22,7 +22,9 @@ the R package [meta](https://cran.r-project.org/package=meta).
 
 ## Available Analyses
 
-- **Two-Group Meta-Analysis:**
+### Meta-Analysis
+
+- **Two-Group:**
   - **Continuous Outcomes:** Analyze continuous outcome data using
     means, standard deviations, and sample sizes for the experimental and
     control groups.
@@ -30,17 +32,19 @@ the R package [meta](https://cran.r-project.org/package=meta).
     event counts and sample sizes for the experimental and control groups.
   - **Incidence Rate Outcomes:** Analyze incidence rate outcome data using
     event counts and person-time for the experimental and control groups.
-- **Single-Group Meta-Analysis:**
+- **Single-Group:**
   - **Single Means:** Analyze single-group data using means, standard deviations,
     and sample sizes.
   - **Single Proportions:** Analyze single-group data using event counts and
     sample sizes.
   - **Single Incidence Rates:** Analyze single-group data using event counts and
     person-time.
-- **Correlations Meta-Analysis:** Analyze correlation coefficients with sample
-  sizes.
-- **Precomputed Effect Sizes Meta-Analysis:** Analyze precomputed effect sizes
-  with standard errors or confidence intervals.
+- **Correlations:** Analyze correlation coefficients with sample sizes.
+- **Precomputed Effect Sizes:** Analyze precomputed effect sizes with standard
+  errors or confidence intervals.
+
+### Supporting Tools
+
 - **Forest Plot Builder:** Create customizable forest plots from effect sizes
   and confidence intervals.
 - **Risk of Bias Plots:** Create summary and traffic light plots from

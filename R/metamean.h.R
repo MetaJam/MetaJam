@@ -1999,7 +1999,7 @@ metaMeanResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 options=options,
                 name="",
-                title="Single Means Meta-Analysis")
+                title="Meta-Analysis of Single Means")
             self$add(jmvcore::Html$new(
                 options=options,
                 name="text",
@@ -2625,7 +2625,7 @@ metaMeanBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 weightsSupport = 'auto')
         }))
 
-#' Single Means Meta-Analysis
+#' Meta-Analysis of Single Means
 #'
 #' 
 #' @param data .

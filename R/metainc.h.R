@@ -2032,7 +2032,7 @@ metaIncResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 options=options,
                 name="",
-                title="Incidence Rate Outcomes Meta-Analysis")
+                title="Meta-Analysis of Incidence Rate Outcomes")
             self$add(jmvcore::Html$new(
                 options=options,
                 name="text",
@@ -2690,7 +2690,7 @@ metaIncBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 weightsSupport = 'auto')
         }))
 
-#' Incidence Rate Outcomes Meta-Analysis
+#' Meta-Analysis of Incidence Rate Outcomes
 #'
 #' 
 #' @param data .

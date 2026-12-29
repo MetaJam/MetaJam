@@ -2,7 +2,7 @@
 % Please edit documentation in R/metainc.h.R
 \name{metaInc}
 \alias{metaInc}
-\title{Incidence Rate Outcomes Meta-Analysis}
+\title{Meta-Analysis of Incidence Rate Outcomes}
 \usage{
 metaInc(
   data,
@@ -626,5 +626,5 @@ A results object containing:
 }
 }
 \description{
-Incidence Rate Outcomes Meta-Analysis
+Meta-Analysis of Incidence Rate Outcomes
 }

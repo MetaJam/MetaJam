@@ -1930,7 +1930,7 @@ metaCorResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 options=options,
                 name="",
-                title="Correlations Meta-Analysis")
+                title="Meta-Analysis of Correlations")
             self$add(jmvcore::Html$new(
                 options=options,
                 name="text",
@@ -2537,7 +2537,7 @@ metaCorBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 weightsSupport = 'auto')
         }))
 
-#' Correlations Meta-Analysis
+#' Meta-Analysis of Correlations
 #'
 #' 
 #' @param data .

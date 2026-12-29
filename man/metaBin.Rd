@@ -2,7 +2,7 @@
 % Please edit documentation in R/metabin.h.R
 \name{metaBin}
 \alias{metaBin}
-\title{Binary Outcomes Meta-Analysis}
+\title{Meta-Analysis of Binary Outcomes}
 \usage{
 metaBin(
   data,
@@ -626,5 +626,5 @@ A results object containing:
 }
 }
 \description{
-Binary Outcomes Meta-Analysis
+Meta-Analysis of Binary Outcomes
 }

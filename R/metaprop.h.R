@@ -1986,7 +1986,7 @@ metaPropResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 options=options,
                 name="",
-                title="Single Proportions Meta-Analysis")
+                title="Meta-Analysis of Single Proportions")
             self$add(jmvcore::Html$new(
                 options=options,
                 name="text",
@@ -2668,7 +2668,7 @@ metaPropBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 weightsSupport = 'auto')
         }))
 
-#' Single Proportions Meta-Analysis
+#' Meta-Analysis of Single Proportions
 #'
 #' 
 #' @param data .

@@ -2,7 +2,7 @@
 % Please edit documentation in R/metacont.h.R
 \name{metaCont}
 \alias{metaCont}
-\title{Continuous Outcomes Meta-Analysis}
+\title{Meta-Analysis of Continuous Outcomes}
 \usage{
 metaCont(
   data,
@@ -632,5 +632,5 @@ A results object containing:
 }
 }
 \description{
-Continuous Outcomes Meta-Analysis
+Meta-Analysis of Continuous Outcomes
 }

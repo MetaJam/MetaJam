@@ -2062,7 +2062,7 @@ metaContResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 options=options,
                 name="",
-                title="Continuous Outcomes Meta-Analysis")
+                title="Meta-Analysis of Continuous Outcomes")
             self$add(jmvcore::Html$new(
                 options=options,
                 name="text",
@@ -2722,7 +2722,7 @@ metaContBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 weightsSupport = 'auto')
         }))
 
-#' Continuous Outcomes Meta-Analysis
+#' Meta-Analysis of Continuous Outcomes
 #'
 #' 
 #' @param data .

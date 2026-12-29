@@ -2,7 +2,7 @@
 % Please edit documentation in R/metaprop.h.R
 \name{metaProp}
 \alias{metaProp}
-\title{Single Proportions Meta-Analysis}
+\title{Meta-Analysis of Single Proportions}
 \usage{
 metaProp(
   data,
@@ -614,5 +614,5 @@ A results object containing:
 }
 }
 \description{
-Single Proportions Meta-Analysis
+Meta-Analysis of Single Proportions
 }
