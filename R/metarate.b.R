@@ -72,6 +72,7 @@ metaRateClass <- R6::R6Class(
     # Initialization: runs before the model is computed. Sets up dynamic arrays
     # (subgroup, meta-regression) and displays placeholder titles.
     .init = function() {
+      initPlaceholder(self, private$.requiredVars)
       initSubgroupModels(self, private$.requiredVars)
       initMetaRegModels(self, private$.requiredVars)
 

@@ -1,3 +1,49 @@
+#' Initialize the Placeholder
+#'
+#' Called from `.init()` to show an example-datasets tip and citation note
+#' before required variables are assigned, and hide the placeholder once they
+#' are present.
+#'
+#' @param self The jamovi `self` object.
+#' @param requiredVars Character vector of option names that must be assigned
+#'   for the analysis to run.
+#' @return `NULL` invisibly. Called for side effects.
+#' @noRd
+initPlaceholder <- function(self, requiredVars) {
+  placeholder <- self$results$placeholder
+  show <- !hasRequiredVars(self$options, requiredVars)
+  placeholder$setVisible(show)
+
+  if (show) {
+    content <- paste(
+      # Reset default <p> margins (12px top/bottom) so there is no extra gap
+      # under the title and no stacking with jamovi's 12px bottom padding,
+      # leaving 8px between paragraphs. Widen line-height from default (~1.2)
+      # to 1.5 for more comfortable spacing across wrapped lines.
+      '<p style="margin: 0 0 8px 0; line-height: 1.5;">',
+      "Want to try an example? Open the file menu in the top-left corner",
+      "and choose <strong>Open</strong> &rarr;",
+      "<strong>Data Library</strong> &rarr; <strong>MetaJam</strong>.",
+      "</p>",
+      # Soften the citation from jamovi's #333333 body color so the two notes
+      # stay visually distinct without shrinking below jamovi's 12px body font.
+      '<p style="margin: 0; line-height: 1.5; color: #555555;">',
+      "If you use MetaJam in your work,",
+      "please cite it to support further development:<br>",
+      "Darwish, N. E., Abdelmageed, A., Rezq, Z.,",
+      "&amp; Osman, A. S. A. (2026).",
+      "<em>MetaJam: Meta-Analysis for jamovi</em>.",
+      '<a href="https://doi.org/10.5281/zenodo.21226177"',
+      'target="_blank">https://doi.org/10.5281/zenodo.21226177</a>',
+      "</p>"
+    )
+    placeholder$setContent(content)
+  }
+
+  invisible(NULL)
+}
+
+
 #' Initialize a Text Skeleton
 #'
 #' Called from `.init()` to show a titled HTML placeholder before the

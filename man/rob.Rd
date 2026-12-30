@@ -194,6 +194,7 @@ rob(
 \value{
 A results object containing:
 \tabular{llllll}{
+  \code{results$placeholder} \tab \tab \tab \tab \tab a html \cr
   \code{results$summaryPlot} \tab \tab \tab \tab \tab an image \cr
   \code{results$trafficPlot} \tab \tab \tab \tab \tab an image \cr
   \code{results$combinedPlot} \tab \tab \tab \tab \tab an image \cr

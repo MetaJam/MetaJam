@@ -69,6 +69,7 @@ metaBinClass <- R6::R6Class(
     .requiredVars = c("eventE", "nE", "eventC", "nC"),
 
     .init = function() {
+      initPlaceholder(self, private$.requiredVars)
       initSubgroupModels(self, private$.requiredVars)
       initMetaRegModels(self, private$.requiredVars)
 

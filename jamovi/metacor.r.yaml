@@ -3,6 +3,11 @@ title: Meta-Analysis of Correlations
 jrs: "1.1"
 
 items:
+  - name: placeholder
+    type: Html
+    visible: false
+    clearWith: []
+
   - name: text
     type: Html
     visible: (summary)

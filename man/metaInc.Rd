@@ -608,6 +608,7 @@ metaInc(
 \value{
 A results object containing:
 \tabular{llllll}{
+  \code{results$placeholder} \tab \tab \tab \tab \tab a html \cr
   \code{results$text} \tab \tab \tab \tab \tab a html \cr
   \code{results$plot} \tab \tab \tab \tab \tab an image \cr
   \code{results$subgroupModels} \tab \tab \tab \tab \tab an array of groups \cr

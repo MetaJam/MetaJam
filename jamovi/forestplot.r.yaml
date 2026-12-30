@@ -64,6 +64,18 @@ items:
         or <strong>Logistic Regression</strong>.
       </p>
 
+      <h3>Citation</h3>
+      <p>
+        If you use MetaJam in your work, please cite it to support further
+        development:<br>
+        Darwish, N. E., Abdelmageed, A., Rezq, Z., &amp; Osman, A. S. A. (2026).
+        <em>MetaJam: Meta-Analysis for jamovi</em>.
+        <a
+          href="https://doi.org/10.5281/zenodo.21226177"
+          target="_blank"
+        >https://doi.org/10.5281/zenodo.21226177</a>
+      </p>
+
   - name: plotSizeCache
     type: Group
     visible: false

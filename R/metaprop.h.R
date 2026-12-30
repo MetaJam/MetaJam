@@ -1961,6 +1961,7 @@ metaPropResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
     "metaPropResults",
     inherit = jmvcore::Group,
     active = list(
+        placeholder = function() private$.items[["placeholder"]],
         text = function() private$.items[["text"]],
         plotSizeCache = function() private$.items[["plotSizeCache"]],
         plot = function() private$.items[["plot"]],
@@ -1987,6 +1988,11 @@ metaPropResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 options=options,
                 name="",
                 title="Meta-Analysis of Single Proportions")
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="placeholder",
+                visible=FALSE,
+                clearWith=list()))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="text",
@@ -2868,6 +2874,7 @@ metaPropBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param lfkIndex .
 #' @return A results object containing:
 #' \tabular{llllll}{
+#'   \code{results$placeholder} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$text} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$plot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$subgroupModels} \tab \tab \tab \tab \tab an array of groups \cr

@@ -690,6 +690,7 @@ robResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
     "robResults",
     inherit = jmvcore::Group,
     active = list(
+        placeholder = function() private$.items[["placeholder"]],
         summaryPlot = function() private$.items[["summaryPlot"]],
         trafficPlotSizeCache = function() private$.items[["trafficPlotSizeCache"]],
         trafficPlot = function() private$.items[["trafficPlot"]],
@@ -701,6 +702,11 @@ robResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 options=options,
                 name="",
                 title="Risk of Bias Plots")
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="placeholder",
+                visible=FALSE,
+                clearWith=list()))
             self$add(jmvcore::Image$new(
                 options=options,
                 name="summaryPlot",
@@ -980,6 +986,7 @@ robBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param pointSize .
 #' @return A results object containing:
 #' \tabular{llllll}{
+#'   \code{results$placeholder} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$summaryPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$trafficPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$combinedPlot} \tab \tab \tab \tab \tab an image \cr
