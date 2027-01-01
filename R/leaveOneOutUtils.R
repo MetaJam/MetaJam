@@ -2,6 +2,10 @@
 #'
 #' Analysis-agnostic: works with any `meta` object (metacont, metabin, etc.).
 #'
+#' `meta::metainf()` shows one model and one CI method. We leave `pooled` and
+#' `method.random.ci` unspecified so `meta` uses the first choice in each case:
+#' common when `model == "both"`, and classic when `methodRandomCi == "both"`.
+#'
 #' @param self The jamovi `self` object.
 #' @return A `metainf` object, or `NULL` if model is NULL.
 #' @noRd
@@ -16,9 +20,9 @@ computeLeaveOneOutModel <- function(self) {
     return()
   }
 
-  # metainf() follows the same pooled-model rule as metacum(): MetaJam's
-  # explicit prediction gating selects common for "both" and random for
-  # "random". If prediction is later enabled for "both", meta selects random.
+  # Match the UI, which enables prediction intervals only when model ==
+  # "random". Note that if prediction were enabled for "both", meta::metainf()
+  # would switch from the common effect model to random effects.
   prediction <- self$options$leaveOneOutPrediction &&
     self$options$model == "random"
 

@@ -247,11 +247,16 @@ computeMetaRegModels <- function(self) {
     # slot i instead of deleting it.
     models[i] <- list(
       cacheModel(cacheElement, {
+        # metareg() uses one random-effects CI method and warns if given a
+        # vector. Pass the first element explicitly so methodRandomCi == "both"
+        # uses classic without a warning notice, matching metainf() and
+        # metacum().
         metaRegModel <- decodeB64Conditions(
           b64Map,
           meta::metareg(
             model,
             formula,
+            method.random.ci = model$method.random.ci[1],
             intercept = options$metaRegIntercept
           )
         )

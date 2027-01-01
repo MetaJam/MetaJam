@@ -266,9 +266,9 @@ metaPropOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "model",
                 model,
                 options=list(
-                    "both",
+                    "common",
                     "random",
-                    "common"),
+                    "both"),
                 default="both")
             private$..methodTau <- jmvcore::OptionList$new(
                 "methodTau",
@@ -289,7 +289,8 @@ metaPropOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 methodRandomCi,
                 options=list(
                     "classic",
-                    "HK"),
+                    "HK",
+                    "both"),
                 default="classic")
             private$..prediction <- jmvcore::OptionBool$new(
                 "prediction",
@@ -1296,16 +1297,16 @@ metaPropOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "trimFillIterationModel",
                 trimFillIterationModel,
                 options=list(
-                    "random",
-                    "common"),
+                    "common",
+                    "random"),
                 default="common")
             private$..trimFillPoolingModel <- jmvcore::OptionList$new(
                 "trimFillPoolingModel",
                 trimFillPoolingModel,
                 options=list(
-                    "both",
+                    "common",
                     "random",
-                    "common"),
+                    "both"),
                 default="random")
             private$..trimFillSummary <- jmvcore::OptionBool$new(
                 "trimFillSummary",

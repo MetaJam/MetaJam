@@ -3,6 +3,10 @@
 #' Analysis-agnostic: works with any supported `meta` object. Studies can be
 #' sorted by their original order, standard error, or a selected data variable.
 #'
+#' `meta::metacum()` shows one model and one CI method. We leave `pooled` and
+#' `method.random.ci` unspecified so `meta` uses the first choice in each case:
+#' common when `model == "both"`, and classic when `methodRandomCi == "both"`.
+#'
 #' @param self The jamovi `self` object.
 #' @return A `metacum` object, or `NULL` if model is NULL.
 #' @noRd
@@ -19,10 +23,9 @@ computeCumulativeModel <- function(self) {
 
   options <- self$options
 
-  # metacum() uses one pooled model. MetaJam always passes `prediction`
-  # explicitly and enables it only for a random-only analysis. Thus, leaving
-  # `pooled` unspecified selects common for "both" and random for "random".
-  # If prediction is later enabled for "both", meta will select random.
+  # Match the UI, which enables prediction intervals only when model ==
+  # "random". Note that if prediction were enabled for "both", meta::metacum()
+  # would switch from the common effect model to random effects.
   prediction <- options$cumulativePrediction && options$model == "random"
 
   if (

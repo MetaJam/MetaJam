@@ -217,7 +217,11 @@ buildMeanModelArgs <- function(self) {
     common = options$model %in% c("both", "common"),
     random = options$model %in% c("both", "random"),
     method.tau = options$methodTau,
-    method.random.ci = options$methodRandomCi,
+    method.random.ci = if (options$methodRandomCi == "both") {
+      c("classic", "HK")
+    } else {
+      options$methodRandomCi
+    },
     prediction = options$prediction && options$model %in% c("both", "random"),
     # When 'Test against null value' is checked, pass the null value; otherwise
     # pass NA to skip the test in metamean()

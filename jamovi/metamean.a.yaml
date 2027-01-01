@@ -59,12 +59,12 @@ options:
     title: Model
     type: List
     options:
-      - title: Random & common
-        name: both
-      - title: Random effects
-        name: random
       - title: Common effect
         name: common
+      - title: Random effects
+        name: random
+      - title: Common & random
+        name: both
     default: both
 
   - name: methodTau
@@ -97,6 +97,8 @@ options:
         name: classic
       - title: Hartung-Knapp
         name: HK
+      - title: Classic & Hartung-Knapp
+        name: both
     default: classic
 
   - name: prediction
@@ -1537,22 +1539,22 @@ options:
     title: Model for identifying missing studies
     type: List
     options:
-      - title: Random effects
-        name: random
       - title: Common effect
         name: common
+      - title: Random effects
+        name: random
     default: common
 
   - name: trimFillPoolingModel
     title: Model for pooling results
     type: List
     options:
-      - title: Random & common
-        name: both
-      - title: Random effects
-        name: random
       - title: Common effect
         name: common
+      - title: Random effects
+        name: random
+      - title: Common & random
+        name: both
     default: random
 
   - name: trimFillSummary
