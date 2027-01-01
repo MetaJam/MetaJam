@@ -68,10 +68,11 @@ the R package [meta](https://cran.r-project.org/package=meta).
 
 ## Help & Support
 
-This module is actively being developed! If you encounter any issues, have a question, or have ideas for new features:
+Need help with MetaJam, found a bug, or have an idea to share? We'd love to hear from you:
 
-- 💬 Please [open an issue on GitHub](https://github.com/MetaJam/MetaJam/issues)
-- ✉️ Or send an email to [metajamteam@gmail.com](mailto:metajamteam@gmail.com)
+- 💬 Join our [Telegram group](https://t.me/MetaJamGroup) to ask questions, discuss usage, and get updates
+- 🐛 Open a [GitHub issue](https://github.com/MetaJam/MetaJam/issues) to report bugs or request new features
+- ✉️ Email us at [metajamteam@gmail.com](mailto:metajamteam@gmail.com) if you prefer to reach us directly
 
 ## Citation & Star
 
